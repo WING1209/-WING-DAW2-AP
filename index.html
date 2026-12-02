@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>【WING】 Digital Audio Workstation Ver2.3</title>
+<title>【WING】 Digital Audio Workstation Ver2.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
@@ -690,6 +690,30 @@ input[type="range"] {
   line-height: 1.45;
   margin-top: 6px;
 }
+.fade-curve-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+.fade-curve-btn {
+  padding: 7px 8px;
+  font-size: 11px;
+  text-align: center;
+}
+.fade-preview-box {
+  background: #080d18;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 8px;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+.fade-preview-canvas {
+  width: 100%;
+  height: 68px;
+  display: block;
+  border-radius: 4px;
+}
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -957,7 +981,7 @@ input[type="range"] {
 
 <!-- タイトル画面 -->
 <section id="title-screen" aria-label="タイトル画面">
-  <div class="fc-ver-badge">Ver2.3</div>
+  <div class="fc-ver-badge">Ver2.4</div>
   <div class="fc-decor-stars">★ 8-BIT POP STUDIO ★</div>
   <div class="fc-frame">
     <div class="fc-wing-pill">【WING】</div>
@@ -1034,6 +1058,7 @@ input[type="range"] {
       <button id="btn-cut" class="btn-xs" type="button">✂ 分割</button>
       <button id="btn-copy" class="btn-xs" type="button">📋 複写</button>
       <button id="btn-paste" class="btn-xs" type="button">📌 貼付</button>
+      <button id="btn-fade" class="btn-xs active-cyan" type="button" title="選択クリップのフェードイン・フェードアウト設定">📈 フェード</button>
       <button id="btn-del-clip" class="btn-xs" type="button">🗑 削除</button>
     </div>
     <div class="tool-group">
@@ -1101,6 +1126,50 @@ input[type="range"] {
         <div id="fx-params-container"></div>
       </div>
     </aside>
+  </div>
+</div>
+
+<!-- モーダル: クリップ フェードイン／フェードアウト設定 -->
+<div id="modal-fade" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span>📈 クリップ フェード設定</span>
+      <button id="close-modal-fade" class="btn-xs" type="button">✕</button>
+    </div>
+    <div id="fade-target-clip-info" class="mixer-target-badge" style="margin-bottom: 10px;">対象クリップ: 未選択</div>
+
+    <div class="param-row" style="margin: 8px 0;">
+      <label style="min-width: 96px;">フェードイン (秒)</label>
+      <input id="fade-in-slider" type="range" min="0" max="10" step="0.05" value="0" />
+      <span id="fade-in-val" class="param-val">0.00s</span>
+    </div>
+
+    <div class="param-row" style="margin: 8px 0;">
+      <label style="min-width: 96px;">フェードアウト (秒)</label>
+      <input id="fade-out-slider" type="range" min="0" max="10" step="0.05" value="0" />
+      <span id="fade-out-val" class="param-val">0.00s</span>
+    </div>
+
+    <div class="mini-label" style="margin-top: 10px;">フェードカーブ形状</div>
+    <div class="fade-curve-grid" id="fade-curve-grid">
+      <button type="button" class="btn-xs fade-curve-btn active-cyan" data-curve="linear">リニア（直線）</button>
+      <button type="button" class="btn-xs fade-curve-btn" data-curve="scurve">S字（滑らか）</button>
+      <button type="button" class="btn-xs fade-curve-btn" data-curve="easeout">イーズアウト（自然減衰）</button>
+      <button type="button" class="btn-xs fade-curve-btn" data-curve="easein">イーズイン（後半減衰）</button>
+    </div>
+
+    <div class="fade-preview-box">
+      <div style="font-size: 10px; color: var(--text-sub); margin-bottom: 4px; display:flex; justify-content:space-between;">
+        <span>カーブプレビュー（左: フェードイン / 右: フェードアウト）</span>
+        <span id="fade-dur-hint" style="color: var(--accent-lime);">クリップ長: --</span>
+      </div>
+      <canvas id="fade-preview-canvas" class="fade-preview-canvas"></canvas>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+      <button id="btn-reset-fade" class="btn-xs" type="button">リセット (0.00s)</button>
+      <button id="btn-apply-fade-done" class="primary btn-xs" type="button">完了</button>
+    </div>
   </div>
 </div>
 
@@ -1444,6 +1513,81 @@ function getEnabledFxNames(fxObj) {
   return FX_KEYS.filter((k) => fxObj[k] && fxObj[k].enabled).map((k) => FX_LABELS[k]);
 }
 
+// ==========================================
+// クリップフェード計算 & バッファ適用
+// ==========================================
+function normalizeFadeCurveType(curve) {
+  if (curve === 'scurve' || curve === 'easeout' || curve === 'easein') return curve;
+  return 'linear';
+}
+
+function evalFadeGain(progress01, curveType) {
+  const t = Math.max(0, Math.min(1, progress01));
+  switch (normalizeFadeCurveType(curveType)) {
+    case 'scurve':
+      return t * t * (3 - 2 * t);
+    case 'easeout':
+      return Math.sin(t * Math.PI * 0.5);
+    case 'easein':
+      return t * t;
+    case 'linear':
+    default:
+      return t;
+  }
+}
+
+function getClipFadeMultiplierAtLocalTime(clip, localSec) {
+  if (!clip) return 1;
+  const dur = Math.max(0.001, clip.durationSec || 0);
+  const fadeInSec = Math.max(0, Math.min(dur, clip.fadeInSec || 0));
+  const fadeOutSec = Math.max(0, Math.min(dur, clip.fadeOutSec || 0));
+  const curve = normalizeFadeCurveType(clip.fadeCurve);
+
+  let gain = 1;
+  if (fadeInSec > 0 && localSec < fadeInSec) {
+    gain *= evalFadeGain(localSec / fadeInSec, curve);
+  }
+  if (fadeOutSec > 0 && localSec > dur - fadeOutSec) {
+    const remainRatio = Math.max(0, Math.min(1, (dur - localSec) / fadeOutSec));
+    gain *= evalFadeGain(remainRatio, curve);
+  }
+  return Math.max(0, Math.min(1, gain));
+}
+
+function buildFadedAudioBuffer(ctx, clip, forceMono = false) {
+  const srcBuf = getEffectiveBuffer(ctx, clip.audioBuffer, forceMono);
+  if (!srcBuf) return null;
+
+  const dur = Math.max(0.01, clip.durationSec || srcBuf.duration || 0.01);
+  const fadeInSec = Math.max(0, Math.min(dur, clip.fadeInSec || 0));
+  const fadeOutSec = Math.max(0, Math.min(dur, clip.fadeOutSec || 0));
+  if (fadeInSec <= 0.0001 && fadeOutSec <= 0.0001) {
+    return srcBuf;
+  }
+
+  const sampleRate = srcBuf.sampleRate || 44100;
+  const chCount = srcBuf.numberOfChannels || 1;
+  const totalFrames = Math.max(1, srcBuf.length);
+  const outBuf = ctx.createBuffer(chCount, totalFrames, sampleRate);
+  const clipOffsetSec = Math.max(0, clip.offsetSec || 0);
+  const curve = normalizeFadeCurveType(clip.fadeCurve);
+
+  for (let c = 0; c < chCount; c++) {
+    const srcData = srcBuf.getChannelData(c);
+    const dstData = outBuf.getChannelData(c);
+    for (let i = 0; i < totalFrames; i++) {
+      const sampleTimeSec = i / sampleRate;
+      const localClipSec = sampleTimeSec - clipOffsetSec;
+      let mult = 1;
+      if (localClipSec >= 0 && localClipSec <= dur) {
+        mult = getClipFadeMultiplierAtLocalTime({ ...clip, fadeCurve: curve }, localClipSec);
+      }
+      dstData[i] = srcData[i] * mult;
+    }
+  }
+  return outBuf;
+}
+
 const state = {
   projectId: 'proj_' + Date.now(),
   projectName: '新規プロジェクト.WING',
@@ -1512,7 +1656,10 @@ function captureUndoSnapshot(label = '') {
         startSec: c.startSec,
         offsetSec: c.offsetSec,
         durationSec: c.durationSec,
-        pitchSemitone: c.pitchSemitone || 0
+        pitchSemitone: c.pitchSemitone || 0,
+        fadeInSec: c.fadeInSec || 0,
+        fadeOutSec: c.fadeOutSec || 0,
+        fadeCurve: normalizeFadeCurveType(c.fadeCurve)
       }))
     }))
   });
@@ -2330,7 +2477,7 @@ function startPlayback(fromSec = state.playheadSec) {
       if (clipEnd <= fromSec) return;
 
       const src = audioCtx.createBufferSource();
-      src.buffer = getEffectiveBuffer(audioCtx, clip.audioBuffer, track.isMono);
+      src.buffer = buildFadedAudioBuffer(audioCtx, clip, track.isMono);
       src.playbackRate.value = getEffectivePlaybackRate(clip);
 
       const offsetWithinClip = Math.max(0, fromSec - clipStart);
@@ -2532,7 +2679,10 @@ async function toggleRecording() {
             startSec: adjustedStartSec,
             offsetSec: 0,
             durationSec: decoded.duration,
-            pitchSemitone: 0
+            pitchSemitone: 0,
+            fadeInSec: 0,
+            fadeOutSec: 0,
+            fadeCurve: 'linear'
           };
           trk.clips.push(clip);
           state.selectedClipId = clip.id;
@@ -2673,7 +2823,10 @@ function duplicateTrack(sourceTrackId) {
       startSec: c.startSec,
       offsetSec: c.offsetSec,
       durationSec: c.durationSec,
-      pitchSemitone: c.pitchSemitone || 0
+      pitchSemitone: c.pitchSemitone || 0,
+      fadeInSec: c.fadeInSec || 0,
+      fadeOutSec: c.fadeOutSec || 0,
+      fadeCurve: normalizeFadeCurveType(c.fadeCurve)
     }))
   };
   state.tracks.splice(idx + 1, 0, copyTrk);
@@ -2751,7 +2904,10 @@ async function handleAudioFilesSelected(fileList) {
         startSec: 0,
         offsetSec: 0,
         durationSec: decoded.duration,
-        pitchSemitone: 0
+        pitchSemitone: 0,
+        fadeInSec: 0,
+        fadeOutSec: 0,
+        fadeCurve: 'linear'
       };
       trk.clips.push(clip);
       state.selectedClipId = clip.id;
@@ -2806,9 +2962,14 @@ function cutSelectedClip() {
     startSec: cutSec,
     offsetSec: clip.offsetSec + firstDuration,
     durationSec: secondDuration,
-    pitchSemitone: clip.pitchSemitone || 0
+    pitchSemitone: clip.pitchSemitone || 0,
+    fadeInSec: 0,
+    fadeOutSec: Math.min(secondDuration, clip.fadeOutSec || 0),
+    fadeCurve: normalizeFadeCurveType(clip.fadeCurve)
   };
   clip.durationSec = firstDuration;
+  clip.fadeInSec = Math.min(firstDuration, clip.fadeInSec || 0);
+  clip.fadeOutSec = 0;
   clip.wavePeaks = null;
   targetTrack.clips.splice(targetIdx + 1, 0, rightClip);
   state.selectedClipId = rightClip.id;
@@ -2825,6 +2986,18 @@ function findSelectedClipInfo() {
   return null;
 }
 
+function resolveTargetClipForFade() {
+  const info = findSelectedClipInfo();
+  if (info) return info;
+  const trk = getSelectedTrack();
+  if (trk && trk.clips && trk.clips.length > 0) {
+    const firstClip = trk.clips[0];
+    state.selectedClipId = firstClip.id;
+    return { track: trk, clip: firstClip, index: 0 };
+  }
+  return null;
+}
+
 function copySelectedClip() {
   if (isOperationLocked) return;
   const info = findSelectedClipInfo();
@@ -2836,7 +3009,10 @@ function copySelectedClip() {
     wavePeaks: clip.wavePeaks || null,
     offsetSec: clip.offsetSec,
     durationSec: clip.durationSec,
-    pitchSemitone: clip.pitchSemitone || 0
+    pitchSemitone: clip.pitchSemitone || 0,
+    fadeInSec: clip.fadeInSec || 0,
+    fadeOutSec: clip.fadeOutSec || 0,
+    fadeCurve: normalizeFadeCurveType(clip.fadeCurve)
   };
   showToast('クリップをコピーしました');
 }
@@ -2855,7 +3031,10 @@ function pasteClipboardClip() {
     startSec: pasteStart,
     offsetSec: state.clipboardClip.offsetSec,
     durationSec: state.clipboardClip.durationSec,
-    pitchSemitone: state.clipboardClip.pitchSemitone || 0
+    pitchSemitone: state.clipboardClip.pitchSemitone || 0,
+    fadeInSec: state.clipboardClip.fadeInSec || 0,
+    fadeOutSec: state.clipboardClip.fadeOutSec || 0,
+    fadeCurve: normalizeFadeCurveType(state.clipboardClip.fadeCurve)
   };
   targetTrack.clips.push(newClip);
   state.selectedClipId = newClip.id;
@@ -2874,6 +3053,135 @@ function deleteSelectedClip() {
   state.selectedClipId = null;
   renderTracks(true);
   showToast('クリップを削除しました');
+}
+
+// ==========================================
+// クリップフェード モーダル & プレビュー描画
+// ==========================================
+let fadeModalUndoCaptured = false;
+
+function drawFadeCurvePreview(clip) {
+  const canvas = document.getElementById('fade-preview-canvas');
+  if (!canvas || !clip) return;
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(120, Math.floor(rect.width || 320));
+  const h = Math.max(40, Math.floor(rect.height || 68));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  // 背景グリッド
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, h * 0.5);
+  ctx.lineTo(w, h * 0.5);
+  ctx.stroke();
+
+  const dur = Math.max(0.01, clip.durationSec || 1);
+  const fadeInSec = Math.max(0, Math.min(dur, clip.fadeInSec || 0));
+  const fadeOutSec = Math.max(0, Math.min(dur, clip.fadeOutSec || 0));
+  const curve = normalizeFadeCurveType(clip.fadeCurve);
+
+  // 減衰エリア塗りつぶし
+  ctx.fillStyle = 'rgba(255, 46, 147, 0.16)';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  for (let x = 0; x <= w; x++) {
+    const localSec = (x / w) * dur;
+    const g = getClipFadeMultiplierAtLocalTime({ durationSec: dur, fadeInSec, fadeOutSec, fadeCurve: curve }, localSec);
+    const y = (1 - g) * (h - 8) + 4;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(w, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // ゲイン曲線ライン
+  ctx.strokeStyle = '#00f0ff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let x = 0; x <= w; x++) {
+    const localSec = (x / w) * dur;
+    const g = getClipFadeMultiplierAtLocalTime({ durationSec: dur, fadeInSec, fadeOutSec, fadeCurve: curve }, localSec);
+    const y = (1 - g) * (h - 8) + 4;
+    if (x === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}
+
+function syncFadeModalUI() {
+  const info = resolveTargetClipForFade();
+  const badge = document.getElementById('fade-target-clip-info');
+  const inSlider = document.getElementById('fade-in-slider');
+  const outSlider = document.getElementById('fade-out-slider');
+  const inVal = document.getElementById('fade-in-val');
+  const outVal = document.getElementById('fade-out-val');
+  const durHint = document.getElementById('fade-dur-hint');
+
+  if (!info) {
+    badge.textContent = '対象クリップ: 音声クリップがありません';
+    inSlider.value = 0;
+    outSlider.value = 0;
+    inVal.textContent = '0.00s';
+    outVal.textContent = '0.00s';
+    durHint.textContent = 'クリップ長: --';
+    return;
+  }
+
+  const { track, clip } = info;
+  const maxFade = Math.max(0.1, Math.min(10, Number((clip.durationSec || 1).toFixed(2))));
+  inSlider.max = String(maxFade);
+  outSlider.max = String(maxFade);
+
+  const curIn = Math.max(0, Math.min(maxFade, clip.fadeInSec || 0));
+  const curOut = Math.max(0, Math.min(maxFade, clip.fadeOutSec || 0));
+  clip.fadeInSec = curIn;
+  clip.fadeOutSec = curOut;
+  const curCurve = normalizeFadeCurveType(clip.fadeCurve);
+  clip.fadeCurve = curCurve;
+
+  badge.textContent = `対象: ${track.name} / ${clip.name}`;
+  inSlider.value = String(curIn);
+  outSlider.value = String(curOut);
+  inVal.textContent = `${curIn.toFixed(2)}s`;
+  outVal.textContent = `${curOut.toFixed(2)}s`;
+  durHint.textContent = `クリップ長: ${(clip.durationSec || 0).toFixed(2)}s`;
+
+  document.querySelectorAll('#fade-curve-grid .fade-curve-btn').forEach((btn) => {
+    btn.classList.toggle('active-cyan', btn.dataset.curve === curCurve);
+    flushButtonPaint(btn);
+  });
+
+  drawFadeCurvePreview(clip);
+}
+
+function openFadeModal() {
+  if (isOperationLocked) return;
+  fadeModalUndoCaptured = false;
+  syncFadeModalUI();
+  document.getElementById('modal-fade').classList.add('open');
+  const info = resolveTargetClipForFade();
+  if (info) requestAnimationFrame(() => drawFadeCurvePreview(info.clip));
+}
+
+function captureFadeUndoOnce() {
+  if (!fadeModalUndoCaptured) {
+    captureUndoSnapshot('クリップフェード調整');
+    fadeModalUndoCaptured = true;
+  }
+}
+
+function refreshClipWaveformCanvasImmediate(clip, isSelected) {
+  const el = document.querySelector(`.clip-box[data-clip-id="${clip.id}"] .clip-wave-wrap`);
+  if (!el) return;
+  el.dataset.waveKey = '';
+  renderClipHighResWaveform(el, clip, isSelected);
 }
 
 // グリッド背景 SVG & 波形キャッシュ描画
@@ -2939,7 +3247,8 @@ function getClipHighResPeaks(clip, bucketCount) {
 function renderClipHighResWaveform(waveWrap, clip, isSelected) {
   const totalWidthPx = Math.max(24, Math.round(clip.durationSec * PX_PER_SEC));
   const drawH = Math.max(28, (waveWrap.parentElement ? waveWrap.parentElement.clientHeight - 16 : 54));
-  const renderKey = `${totalWidthPx}x${drawH}:${isSelected ? 1 : 0}`;
+  const fadeSig = `${(clip.fadeInSec || 0).toFixed(2)}:${(clip.fadeOutSec || 0).toFixed(2)}:${normalizeFadeCurveType(clip.fadeCurve)}`;
+  const renderKey = `${totalWidthPx}x${drawH}:${isSelected ? 1 : 0}:${fadeSig}`;
   if (waveWrap.dataset.waveKey === renderKey && waveWrap.childElementCount > 0) {
     return;
   }
@@ -2954,6 +3263,8 @@ function renderClipHighResWaveform(waveWrap, clip, isSelected) {
   const { mins, maxs, rms } = peaks;
   const midY = drawH * 0.5;
   const halfH = drawH * 0.47;
+  const dur = Math.max(0.001, clip.durationSec || 0);
+  const hasFade = (clip.fadeInSec || 0) > 0.001 || (clip.fadeOutSec || 0) > 0.001;
 
   const outerFill = isSelected ? 'rgba(168, 255, 0, 0.34)' : 'rgba(0, 240, 255, 0.30)';
   const outerStroke = isSelected ? 'rgba(190, 255, 50, 0.96)' : 'rgba(0, 245, 255, 0.95)';
@@ -2973,12 +3284,16 @@ function renderClipHighResWaveform(waveWrap, clip, isSelected) {
 
     ctx.beginPath();
     for (let lx = 0; lx < tileW; lx++) {
-      const yTop = midY - Math.max(0.5, maxs[tileX + lx] * halfH);
+      const xGlobal = tileX + lx;
+      const mult = hasFade ? getClipFadeMultiplierAtLocalTime(clip, (xGlobal / totalWidthPx) * dur) : 1;
+      const yTop = midY - Math.max(0.5, maxs[xGlobal] * halfH * mult);
       if (lx === 0) ctx.moveTo(lx, yTop);
       else ctx.lineTo(lx, yTop);
     }
     for (let lx = tileW - 1; lx >= 0; lx--) {
-      const yBot = midY - Math.min(-0.5, mins[tileX + lx] * halfH);
+      const xGlobal = tileX + lx;
+      const mult = hasFade ? getClipFadeMultiplierAtLocalTime(clip, (xGlobal / totalWidthPx) * dur) : 1;
+      const yBot = midY - Math.min(-0.5, mins[xGlobal] * halfH * mult);
       ctx.lineTo(lx, yBot);
     }
     ctx.closePath();
@@ -2990,17 +3305,48 @@ function renderClipHighResWaveform(waveWrap, clip, isSelected) {
 
     ctx.beginPath();
     for (let lx = 0; lx < tileW; lx++) {
-      const rH = Math.max(0.3, rms[tileX + lx] * halfH);
+      const xGlobal = tileX + lx;
+      const mult = hasFade ? getClipFadeMultiplierAtLocalTime(clip, (xGlobal / totalWidthPx) * dur) : 1;
+      const rH = Math.max(0.3, rms[xGlobal] * halfH * mult);
       if (lx === 0) ctx.moveTo(lx, midY - rH);
       else ctx.lineTo(lx, midY - rH);
     }
     for (let lx = tileW - 1; lx >= 0; lx--) {
-      const rH = Math.max(0.3, rms[tileX + lx] * halfH);
+      const xGlobal = tileX + lx;
+      const mult = hasFade ? getClipFadeMultiplierAtLocalTime(clip, (xGlobal / totalWidthPx) * dur) : 1;
+      const rH = Math.max(0.3, rms[xGlobal] * halfH * mult);
       ctx.lineTo(lx, midY + rH);
     }
     ctx.closePath();
     ctx.fillStyle = innerRmsFill;
     ctx.fill();
+
+    // フェードイン／フェードアウトのカーブライン描画
+    if (hasFade) {
+      ctx.strokeStyle = 'rgba(255, 230, 0, 0.92)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      let started = false;
+      for (let lx = 0; lx < tileW; lx++) {
+        const xGlobal = tileX + lx;
+        const localSec = (xGlobal / totalWidthPx) * dur;
+        const inZone = (clip.fadeInSec > 0 && localSec <= clip.fadeInSec) ||
+                       (clip.fadeOutSec > 0 && localSec >= dur - clip.fadeOutSec);
+        if (!inZone) {
+          started = false;
+          continue;
+        }
+        const g = getClipFadeMultiplierAtLocalTime(clip, localSec);
+        const yCurve = (1 - g) * (drawH - 4) + 2;
+        if (!started) {
+          ctx.moveTo(lx, yCurve);
+          started = true;
+        } else {
+          ctx.lineTo(lx, yCurve);
+        }
+      }
+      ctx.stroke();
+    }
 
     waveWrap.appendChild(canvas);
   }
@@ -3407,7 +3753,8 @@ function renderTracks(forceRebuildWaveforms = true) {
 
       const labelEl = document.createElement('div');
       labelEl.className = 'clip-label';
-      labelEl.textContent = clip.name;
+      const fadeBadge = ((clip.fadeInSec || 0) > 0 || (clip.fadeOutSec || 0) > 0) ? ' [FADE]' : '';
+      labelEl.textContent = clip.name + fadeBadge;
 
       const waveWrap = document.createElement('div');
       waveWrap.className = 'clip-wave-wrap';
@@ -3735,6 +4082,9 @@ async function buildProjectRecordMemorySafe(customName = null) {
         offsetSec: c.offsetSec,
         durationSec: c.durationSec,
         pitchSemitone: c.pitchSemitone || 0,
+        fadeInSec: c.fadeInSec || 0,
+        fadeOutSec: c.fadeOutSec || 0,
+        fadeCurve: normalizeFadeCurveType(c.fadeCurve),
         sampleRate,
         encoding: 'pcm16_b64',
         channelsB64
@@ -3759,7 +4109,7 @@ async function buildProjectRecordMemorySafe(customName = null) {
   }
   return {
     format: 'WING_DAW_PROJECT',
-    version: '2.3',
+    version: '2.4',
     id: state.projectId,
     name: targetName,
     bpm: state.bpm,
@@ -3818,7 +4168,10 @@ async function applyProjectRecord(found) {
         startSec: sc.startSec || 0,
         offsetSec: sc.offsetSec || 0,
         durationSec: sc.durationSec || (buf ? buf.duration : 1),
-        pitchSemitone: sc.pitchSemitone || 0
+        pitchSemitone: sc.pitchSemitone || 0,
+        fadeInSec: sc.fadeInSec || 0,
+        fadeOutSec: sc.fadeOutSec || 0,
+        fadeCurve: normalizeFadeCurveType(sc.fadeCurve)
       });
     }
     nextTracks.push({
@@ -4076,7 +4429,7 @@ async function exportSelectedTracksAsMp3() {
         if (playDur <= 0.01) return;
 
         const src = offCtx.createBufferSource();
-        src.buffer = getEffectiveBuffer(offCtx, clip.audioBuffer, track.isMono);
+        src.buffer = buildFadedAudioBuffer(offCtx, clip, track.isMono);
         src.playbackRate.value = getEffectivePlaybackRate(clip);
         src.connect(g);
         src.start(
@@ -4270,6 +4623,73 @@ function bindEvents() {
 
   document.getElementById('btn-rec').addEventListener('click', toggleRecording);
 
+  // クリップフェード設定モーダル操作
+  document.getElementById('btn-fade').addEventListener('click', openFadeModal);
+  document.getElementById('close-modal-fade').addEventListener('click', () => {
+    document.getElementById('modal-fade').classList.remove('open');
+  });
+  document.getElementById('btn-apply-fade-done').addEventListener('click', () => {
+    document.getElementById('modal-fade').classList.remove('open');
+    showToast('フェード設定を反映しました');
+  });
+
+  const fadeInSlider = document.getElementById('fade-in-slider');
+  fadeInSlider.addEventListener('pointerdown', captureFadeUndoOnce);
+  attachUnifiedSliderZoom(
+    fadeInSlider,
+    { title: 'フェードイン時間', kind: 'number', decimals: 2, unit: 's' },
+    (v) => {
+      const info = resolveTargetClipForFade();
+      if (!info) return;
+      info.clip.fadeInSec = Math.max(0, v);
+      document.getElementById('fade-in-val').textContent = `${info.clip.fadeInSec.toFixed(2)}s`;
+      drawFadeCurvePreview(info.clip);
+      refreshClipWaveformCanvasImmediate(info.clip, true);
+      if (state.isPlaying) startPlayback(state.playheadSec);
+    }
+  );
+
+  const fadeOutSlider = document.getElementById('fade-out-slider');
+  fadeOutSlider.addEventListener('pointerdown', captureFadeUndoOnce);
+  attachUnifiedSliderZoom(
+    fadeOutSlider,
+    { title: 'フェードアウト時間', kind: 'number', decimals: 2, unit: 's' },
+    (v) => {
+      const info = resolveTargetClipForFade();
+      if (!info) return;
+      info.clip.fadeOutSec = Math.max(0, v);
+      document.getElementById('fade-out-val').textContent = `${info.clip.fadeOutSec.toFixed(2)}s`;
+      drawFadeCurvePreview(info.clip);
+      refreshClipWaveformCanvasImmediate(info.clip, true);
+      if (state.isPlaying) startPlayback(state.playheadSec);
+    }
+  );
+
+  document.querySelectorAll('#fade-curve-grid .fade-curve-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const info = resolveTargetClipForFade();
+      if (!info) return;
+      captureFadeUndoOnce();
+      info.clip.fadeCurve = normalizeFadeCurveType(btn.dataset.curve);
+      syncFadeModalUI();
+      refreshClipWaveformCanvasImmediate(info.clip, true);
+      if (state.isPlaying) startPlayback(state.playheadSec);
+    });
+  });
+
+  document.getElementById('btn-reset-fade').addEventListener('click', () => {
+    const info = resolveTargetClipForFade();
+    if (!info) return;
+    captureFadeUndoOnce();
+    info.clip.fadeInSec = 0;
+    info.clip.fadeOutSec = 0;
+    info.clip.fadeCurve = 'linear';
+    syncFadeModalUI();
+    refreshClipWaveformCanvasImmediate(info.clip, true);
+    if (state.isPlaying) startPlayback(state.playheadSec);
+    showToast('フェードを 0.00s にリセットしました');
+  });
+
   // 返し音（モニター）ON/OFFボタン
   document.getElementById('btn-monitor').addEventListener('click', async () => {
     if (isOperationLocked) return;
@@ -4449,6 +4869,10 @@ function bindEvents() {
   window.addEventListener('resize', () => {
     if (document.getElementById('daw-app').classList.contains('active') && !isOperationLocked) {
       renderTracks(true);
+    }
+    if (document.getElementById('modal-fade').classList.contains('open')) {
+      const info = resolveTargetClipForFade();
+      if (info) drawFadeCurvePreview(info.clip);
     }
   });
 }
