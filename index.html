@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>【WING】 Digital Audio Workstation Ver2.2</title>
+<title>【WING】 Digital Audio Workstation Ver2.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
@@ -671,7 +671,7 @@ input[type="range"] {
   min-width: 40px;
 }
 .param-val {
-  min-width: 42px;
+  min-width: 46px;
   text-align: right;
   font-family: ui-monospace, monospace;
   color: var(--text-main);
@@ -957,7 +957,7 @@ input[type="range"] {
 
 <!-- タイトル画面 -->
 <section id="title-screen" aria-label="タイトル画面">
-  <div class="fc-ver-badge">Ver2.2</div>
+  <div class="fc-ver-badge">Ver2.3</div>
   <div class="fc-decor-stars">★ 8-BIT POP STUDIO ★</div>
   <div class="fc-frame">
     <div class="fc-wing-pill">【WING】</div>
@@ -1000,7 +1000,7 @@ input[type="range"] {
       <button id="btn-stop" class="btn-xs" type="button">■ 停止</button>
       <button id="btn-rec" class="pink btn-xs" type="button">● 録音</button>
       <button id="btn-monitor" class="btn-xs" type="button" title="録音トラックの返し音(ヘッドホン推奨)">🎧 返し音: OFF</button>
-      <button id="btn-mic-setup" class="btn-xs" type="button" title="オーディオ入出力・モニター設定">⚙ 入出力</button>
+      <button id="btn-mic-setup" class="btn-xs" type="button" title="オーディオ入出力・モニター・遅延補正設定">⚙ 入出力</button>
     </div>
     <div class="tool-group">
       <span class="mini-label">BPM</span>
@@ -1104,11 +1104,11 @@ input[type="range"] {
   </div>
 </div>
 
-<!-- モーダル: オーディオ入出力・モニター設定 -->
+<!-- モーダル: オーディオ入出力・モニター・遅延補正設定 -->
 <div id="modal-mic" class="modal-backdrop">
   <div class="modal-box">
     <div class="modal-header">
-      <span>⚙ オーディオ入出力・返し音モニター設定</span>
+      <span>⚙ オーディオ入出力・モニター・遅延補正設定</span>
       <button id="close-modal-mic" class="btn-xs" type="button">✕</button>
     </div>
     <p style="font-size: 11px; color: var(--text-sub); margin-top: 0;">
@@ -1134,12 +1134,18 @@ input[type="range"] {
         <input id="monitor-vol-slider" type="range" min="0" max="1.2" step="0.01" value="0.7" />
         <span id="monitor-vol-val" class="param-val">70%</span>
       </div>
+      <div class="param-row" style="margin:6px 0;">
+        <label style="min-width:86px;">録音遅延補正</label>
+        <input id="rec-latency-slider" type="range" min="-250" max="150" step="5" value="-70" />
+        <span id="rec-latency-val" class="param-val">-70ms</span>
+      </div>
       <div style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
         <span style="font-size:10px; color:var(--text-main);">ハウリング抑制フィルター（高域・超低域カット）</span>
         <button id="btn-monitor-anti-fb" class="btn-xs active-lime" type="button">ON</button>
       </div>
       <div class="monitor-warn-text">
-        ※ハウリング防止のため、返し音を使う際は必ずヘッドホン・イヤホンをご使用ください（スピーカー出力ではマイクが音を拾いループ発振します）。オーディオIFの「Direct Monitor」がONの場合は二重に聞こえるため本アプリ側はOFFにしてください。
+        ※録音波形が遅れて配置される場合は「録音遅延補正」をマイナス側（例: -50ms〜-120ms）へ調整してください。<br />
+        ※ハウリング防止のため、返し音を使う際は必ずヘッドホン・イヤホンをご使用ください。
       </div>
     </div>
 
@@ -1460,6 +1466,7 @@ const state = {
   inputMonitorEnabled: false,
   monitorVolume: 0.7,
   monitorAntiFeedback: true,
+  recLatencyOffsetMs: -70,
   mixerViewMode: 'track',
   masterMixVolume: 0.9,
   activePreset: 'FLAT',
@@ -2071,7 +2078,6 @@ function updateInputMonitorRoutingAndGain(smoothTime = 0.025) {
     return;
   }
 
-  // 録音対象トラックが変わった場合は接続先FXリグを切り替え
   if (monitorConnectedTrackId !== targetTrack.id) {
     ensureAudioEngine();
     const rig = trackAudioRigs.get(targetTrack.id);
@@ -2083,7 +2089,6 @@ function updateInputMonitorRoutingAndGain(smoothTime = 0.025) {
     }
   }
 
-  // ハウリング抑制フィルターのON/OFF反映
   if (monitorHpFilter && monitorLpFilter && monitorNotchFilter) {
     if (state.monitorAntiFeedback) {
       monitorHpFilter.frequency.setTargetAtTime(115, now, smoothTime);
@@ -2096,7 +2101,6 @@ function updateInputMonitorRoutingAndGain(smoothTime = 0.025) {
     }
   }
 
-  // ミュート・ソロ状態の尊重（消音トラックからのループ防止）
   const anySolo = state.tracks.some((t) => t.solo);
   const audible = !targetTrack.muted && (!anySolo || targetTrack.solo);
   const effectiveGain = audible
@@ -2136,7 +2140,6 @@ async function startInputMonitorWithStream(existingStream = null) {
 
     monitorSourceNode = audioCtx.createMediaStreamSource(monitorStream);
 
-    // ハウリング発振しやすい超低域・超高域・中域ピークを緩和する保護チェーン
     monitorHpFilter = audioCtx.createBiquadFilter();
     monitorHpFilter.type = 'highpass';
     monitorHpFilter.frequency.value = state.monitorAntiFeedback ? 115 : 20;
@@ -2218,6 +2221,12 @@ function syncMonitorButtonsUI() {
   const monVal = document.getElementById('monitor-vol-val');
   if (monSlider) monSlider.value = state.monitorVolume;
   if (monVal) monVal.textContent = `${Math.round(state.monitorVolume * 100)}%`;
+
+  const latSlider = document.getElementById('rec-latency-slider');
+  const latVal = document.getElementById('rec-latency-val');
+  const ms = Number(state.recLatencyOffsetMs || 0);
+  if (latSlider) latSlider.value = ms;
+  if (latVal) latVal.textContent = `${ms > 0 ? '+' : ''}${ms}ms`;
 }
 
 function applyAllEffectsToLiveAudio(smoothTime = 0.045, currentSec = state.playheadSec) {
@@ -2491,7 +2500,6 @@ async function toggleRecording() {
     };
 
     mediaRecorder.onstop = async () => {
-      // モニターがOFFならストリームを完全停止、ONならモニター継続
       if (!state.inputMonitorEnabled) {
         teardownInputMonitorGraph(true);
         try { stream.getTracks().forEach((tr) => tr.stop()); } catch (_) {}
@@ -2502,6 +2510,7 @@ async function toggleRecording() {
 
       const recordedTrkId = recTargetTrackId;
       const recordedStartSec = recStartTimeSec;
+      const latencyOffsetSec = (Number(state.recLatencyOffsetMs) || 0) / 1000;
       const mimeType = (mediaRecorder && mediaRecorder.mimeType) || 'audio/webm';
 
       try {
@@ -2513,12 +2522,14 @@ async function toggleRecording() {
 
         if (trk && decoded) {
           captureUndoSnapshot('録音反映');
+          const rawStartSec = Math.max(0, recordedStartSec + latencyOffsetSec);
+          const adjustedStartSec = Math.min(getTotalSeconds(), rawStartSec);
           const clip = {
             id: 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             name: `録音_${trk.name}`,
             audioBuffer: decoded,
             wavePeaks: null,
-            startSec: recordedStartSec,
+            startSec: adjustedStartSec,
             offsetSec: 0,
             durationSec: decoded.duration,
             pitchSemitone: 0
@@ -3003,6 +3014,10 @@ function formatSliderDisplayValue(val, cfg) {
     return 'CENTER';
   }
   if (cfg.kind === 'percent') return `${Math.round(val * 100)}%`;
+  if (cfg.kind === 'signed_ms') {
+    const n = Math.round(val);
+    return `${n > 0 ? '+' : ''}${n}ms`;
+  }
   return `${Number(val).toFixed(cfg.decimals ?? 2)}${cfg.unit || ''}`;
 }
 
@@ -3744,12 +3759,13 @@ async function buildProjectRecordMemorySafe(customName = null) {
   }
   return {
     format: 'WING_DAW_PROJECT',
-    version: '2.2',
+    version: '2.3',
     id: state.projectId,
     name: targetName,
     bpm: state.bpm,
     bars: state.bars,
     gridDivision: state.gridDivision,
+    recLatencyOffsetMs: state.recLatencyOffsetMs,
     masterMixVolume: state.masterMixVolume,
     activePreset: state.activePreset,
     masterFx: mergeFxWithDefaults(state.masterFx),
@@ -3767,6 +3783,7 @@ async function applyProjectRecord(found) {
     bpm: found.bpm || DEFAULT_BPM,
     bars: found.bars || DEFAULT_FIVE_MIN_BARS,
     gridDivision: found.gridDivision || 4,
+    recLatencyOffsetMs: typeof found.recLatencyOffsetMs === 'number' ? found.recLatencyOffsetMs : -70,
     masterMixVolume: found.masterMixVolume ?? 0.9,
     activePreset: found.activePreset || 'FLAT',
     masterFx: mergeFxWithDefaults(found.masterFx || found.fx)
@@ -4283,6 +4300,17 @@ function bindEvents() {
     }
   );
 
+  const recLatencySlider = document.getElementById('rec-latency-slider');
+  attachUnifiedSliderZoom(
+    recLatencySlider,
+    { title: '録音遅延補正', kind: 'signed_ms', minLabel: '-250ms', midLabel: '-50ms', maxLabel: '+150ms' },
+    (v) => {
+      const ms = Math.round(v);
+      state.recLatencyOffsetMs = ms;
+      document.getElementById('rec-latency-val').textContent = `${ms > 0 ? '+' : ''}${ms}ms`;
+    }
+  );
+
   // オーディオ入出力設定モーダル
   document.getElementById('btn-mic-setup').addEventListener('click', async () => {
     if (isOperationLocked) return;
@@ -4305,7 +4333,6 @@ function bindEvents() {
     unlockAudioForGestureSync();
     const switched = await applySelectedOutputDevice(state.selectedOutputId);
 
-    // 入力デバイスが切り替わり、かつモニターON中ならストリームを再接続
     if (state.inputMonitorEnabled && prevMicId !== state.selectedMicId && !state.isRecording) {
       teardownInputMonitorGraph(true);
       await startInputMonitorWithStream(null);
@@ -4313,7 +4340,7 @@ function bindEvents() {
 
     document.getElementById('modal-mic').classList.remove('open');
     if (switched) {
-      showToast('入力・出力デバイスを反映しました');
+      showToast('入出力・遅延補正設定を反映しました');
     } else {
       showToast('設定を反映しました（出力は端末設定を使用）');
     }
