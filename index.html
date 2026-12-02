@@ -1,0 +1,4435 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>【WING】 Digital Audio Workstation Ver2.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg-dark: #090c14;
+  --bg-panel: #111726;
+  --bg-card: #182136;
+  --bg-elevated: #202c47;
+  --accent-cyan: #00f0ff;
+  --accent-pink: #ff2e93;
+  --accent-lime: #a8ff00;
+  --accent-amber: #ffb800;
+  --text-main: #f3f6fc;
+  --text-sub: #94a3b8;
+  --border-subtle: rgba(148, 163, 184, 0.24);
+}
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  background: var(--bg-dark);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  overflow: hidden;
+}
+button, input, select {
+  font-family: inherit;
+  color: var(--text-main);
+}
+button {
+  cursor: pointer;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  transition: none;
+}
+button:active, button.is-pressed {
+  transform: scale(0.96);
+  filter: brightness(1.18);
+}
+button.primary {
+  background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
+  color: #041018;
+  border: none;
+}
+button.pink {
+  background: linear-gradient(135deg, var(--accent-pink), #be185d);
+  color: #fff;
+  border: none;
+}
+button.active-cyan {
+  background: rgba(0, 240, 255, 0.22);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.22);
+}
+button.active-pink {
+  background: rgba(255, 46, 147, 0.3);
+  border-color: var(--accent-pink);
+  color: #ff99ca;
+  box-shadow: 0 0 8px rgba(255, 46, 147, 0.25);
+}
+button.active-amber {
+  background: rgba(255, 184, 0, 0.24);
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+  box-shadow: 0 0 8px rgba(255, 184, 0, 0.22);
+}
+button.active-lime {
+  background: rgba(168, 255, 0, 0.22);
+  border-color: var(--accent-lime);
+  color: var(--accent-lime);
+  box-shadow: 0 0 8px rgba(168, 255, 0, 0.22);
+}
+input[type="number"], input[type="text"], select {
+  background: var(--bg-dark);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  padding: 5px 6px;
+  font-size: 11px;
+}
+input[type="range"] {
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* タイトル画面 */
+#title-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #161038;
+  background-image:
+    linear-gradient(rgba(0, 240, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 46, 147, 0.12) 1px, transparent 1px),
+    linear-gradient(155deg, #1a1042 0%, #2a1358 50%, #101d42 100%);
+  background-size: 16px 16px, 16px 16px, 100% 100%;
+  padding: 14px;
+  text-align: center;
+}
+.fc-ver-badge {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 9px;
+  color: #ffe600;
+  background: #291452;
+  border: 2px solid #ff47a3;
+  box-shadow: 3px 3px 0 #00e5ff;
+  padding: 4px 8px;
+  border-radius: 2px;
+}
+.fc-decor-stars {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(9px, 1.8vw, 12px);
+  letter-spacing: 0.14em;
+  margin-bottom: 6px;
+  color: #ffe600;
+  text-shadow: 2px 2px 0 #ff2e93;
+}
+.fc-frame {
+  position: relative;
+  padding: clamp(12px, 2.5vw, 22px) clamp(16px, 3.6vw, 32px);
+  background: rgba(16, 18, 48, 0.92);
+  border: 4px solid #00f0ff;
+  outline: 4px solid #ff2e93;
+  outline-offset: -8px;
+  box-shadow: 0 0 0 4px #ffe600, 0 8px 0 #4c1d95;
+  border-radius: 6px;
+  max-width: 94vw;
+}
+.fc-wing-pill {
+  display: inline-block;
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(11px, 2.2vw, 16px);
+  color: #161038;
+  background: linear-gradient(90deg, #ffe600, #7cff00, #00f0ff);
+  border: 2px solid #ffffff;
+  box-shadow: 3px 3px 0 #ff2e93;
+  padding: 4px 12px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+.fc-daw-title {
+  margin: 0;
+  font-family: "Press Start 2P", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: clamp(15px, 3.4vw, 30px);
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, #ffe600 0%, #ff5ec4 35%, #00f0ff 72%, #a8ff00 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.fc-sub-cute {
+  margin-top: 6px;
+  font-size: clamp(11px, 2vw, 13px);
+  font-weight: 800;
+  color: #ffd6f0;
+  letter-spacing: 0.08em;
+}
+.fc-lets-go-btn {
+  margin-top: 16px;
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(14px, 2.8vw, 22px);
+  letter-spacing: 0.1em;
+  color: #ffe600;
+  background: linear-gradient(180deg, #ff2e93 0%, #b5179e 100%);
+  border: 3px solid #ffffff;
+  box-shadow: 0 5px 0 #3b0764;
+  border-radius: 6px;
+  padding: 9px 24px;
+  animation: fcBlink 1.05s steps(2, start) infinite;
+}
+@keyframes fcBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.fc-start-menu {
+  margin-top: 14px;
+  display: none;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.fc-start-menu.show {
+  display: flex;
+}
+.fc-choice-btn {
+  font-family: "Press Start 2P", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: clamp(10px, 1.8vw, 12px);
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: 3px solid #ffffff;
+  min-width: 170px;
+}
+.fc-choice-new {
+  background: linear-gradient(180deg, #00f0ff, #0284c7);
+  color: #090c14;
+  box-shadow: 0 4px 0 #0c4a6e;
+}
+.fc-choice-load {
+  background: linear-gradient(180deg, #ffe600, #f59e0b);
+  color: #1a1042;
+  box-shadow: 0 4px 0 #78350f;
+}
+
+/* ポップアップ演出 */
+#intro-sequence-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #0b0e24 0%, #16143b 60%, #090c18 100%);
+  padding: 16px;
+  text-align: center;
+}
+#intro-sequence-overlay.active {
+  display: flex;
+}
+.popup-step-card {
+  display: none;
+  background: rgba(18, 24, 52, 0.96);
+  border: 3px solid #00f0ff;
+  box-shadow: 0 0 0 3px #ff2e93, 0 12px 30px rgba(0, 0, 0, 0.72);
+  border-radius: 12px;
+  padding: 18px 22px;
+  max-width: 520px;
+  width: 100%;
+}
+.popup-step-card.active {
+  display: block;
+}
+.spec-device-badge {
+  display: inline-block;
+  font-family: "Press Start 2P", monospace;
+  font-size: 10px;
+  color: #161038;
+  background: #ffe600;
+  padding: 4px 10px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+.spec-main-text {
+  font-size: clamp(14px, 2.5vw, 18px);
+  font-weight: 800;
+  line-height: 1.6;
+  color: #f8fafc;
+  margin: 8px 0 12px;
+}
+.spec-track-highlight {
+  color: #00f0ff;
+  font-size: clamp(18px, 3.2vw, 24px);
+  font-weight: 900;
+}
+.spec-detail-sub {
+  font-size: 11px;
+  color: var(--text-sub);
+  margin-bottom: 16px;
+}
+.popup-ok-btn {
+  font-family: "Press Start 2P", monospace;
+  font-size: 13px;
+  padding: 10px 26px;
+  border-radius: 8px;
+  border: 2px solid #ffffff;
+  background: linear-gradient(180deg, #00f0ff, #0284c7);
+  color: #041018;
+  box-shadow: 0 4px 0 #0c4a6e;
+}
+.vocal-mono-warning-red {
+  color: #ff3b30;
+  font-size: clamp(12px, 2.2vw, 15px);
+  font-weight: 900;
+  background: rgba(255, 59, 48, 0.14);
+  border: 1.5px solid rgba(255, 59, 48, 0.65);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 8px 0 14px;
+}
+.cheer-banner-box {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+}
+.cheer-word {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(16px, 3.4vw, 26px);
+  letter-spacing: 0.08em;
+}
+.cheer-good-luck {
+  color: #ffe600;
+  text-shadow: 3px 3px 0 #ff2e93;
+}
+.cheer-music-life {
+  color: #00f0ff;
+  text-shadow: 3px 3px 0 #7c3aed;
+}
+
+/* DAW メインアプリ */
+#daw-app {
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-width: 100vw;
+  max-height: 100dvh;
+  background: var(--bg-dark);
+  overflow: hidden;
+}
+#daw-app.active {
+  display: flex;
+}
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 48px;
+}
+.brand-mini {
+  font-weight: 900;
+  font-size: 11px;
+  color: var(--accent-cyan);
+  padding-right: 6px;
+  border-right: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.tool-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  border-right: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.tool-group:last-child {
+  border-right: none;
+}
+.mini-label {
+  font-size: 10px;
+  color: var(--text-sub);
+  font-weight: 700;
+}
+.time-readout {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-lime);
+  background: #060911;
+  border: 1px solid rgba(168, 255, 0, 0.35);
+  padding: 5px 8px;
+  border-radius: 5px;
+}
+.workspace {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.arranger-pane {
+  flex: 1 1 60%;
+  display: flex;
+  flex-direction: row;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  background: #0b101b;
+}
+.fixed-track-headers {
+  width: clamp(166px, 26vw, 236px);
+  min-width: clamp(166px, 26vw, 236px);
+  flex-shrink: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border-subtle);
+  z-index: 15;
+}
+.fixed-track-headers::-webkit-scrollbar {
+  display: none;
+}
+.fixed-header-cell {
+  height: 86px;
+  min-height: 86px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.32);
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.fixed-header-cell.selected-header {
+  background: #17233b;
+  box-shadow: inset 3px 0 0 var(--accent-cyan);
+}
+.arranger-scroll {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  background: #0b101b;
+  min-width: 0;
+  min-height: 0;
+}
+#lanes-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.track-header-top {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.track-name-input {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 2px 4px;
+}
+.track-btn-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.btn-xs {
+  padding: 4px 5px;
+  font-size: 10px;
+  border-radius: 5px;
+}
+.top-bar .btn-xs {
+  padding: 7px 9px;
+  font-size: 11px;
+  min-height: 32px;
+}
+.track-mix-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9px;
+  color: var(--text-sub);
+}
+.track-mix-row input[type="range"] {
+  width: 42px;
+  min-width: 32px;
+  flex: 1;
+  height: 12px;
+}
+.lane-area {
+  position: relative;
+  height: 86px;
+  min-height: 86px;
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.32);
+  background-color: #0b101b;
+  background-repeat: repeat-x;
+}
+.lane-area.grid-off {
+  background-image: none !important;
+}
+.clip-box {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  border-radius: 6px;
+  background: rgba(0, 240, 255, 0.14);
+  border: 1.5px solid var(--accent-cyan);
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 5;
+  touch-action: none;
+}
+.clip-box.selected {
+  background: rgba(168, 255, 0, 0.16);
+  border-color: var(--accent-lime);
+  box-shadow: 0 0 0 1.5px var(--accent-lime);
+  z-index: 7;
+}
+.clip-label {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 5px 0;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  position: relative;
+  z-index: 2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+}
+.clip-wave-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  bottom: 2px;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+.clip-wave-canvas {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+.playhead-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent-pink);
+  box-shadow: 0 0 6px var(--accent-pink);
+  z-index: 20;
+  pointer-events: none;
+  will-change: left;
+}
+.inspector-pane {
+  flex: 0 1 clamp(228px, 36vw, 355px);
+  min-width: 215px;
+  max-width: 46vw;
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 6px;
+  gap: 6px;
+  min-height: 0;
+}
+.mixer-mode-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.mixer-target-badge {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--accent-amber);
+  background: rgba(255, 184, 0, 0.12);
+  border: 1px solid rgba(255, 184, 0, 0.35);
+  border-radius: 5px;
+  padding: 3px 6px;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panel-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 6px;
+}
+.panel-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--accent-cyan);
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.master-vol-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 4px 6px;
+  background: rgba(9, 12, 20, 0.55);
+  border-radius: 6px;
+  font-size: 10px;
+}
+.master-vol-row input[type="range"] {
+  flex: 1;
+  min-width: 60px;
+}
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+.fx-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  margin-bottom: 6px;
+}
+.fx-active-control-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: rgba(9, 12, 20, 0.65);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin-bottom: 5px;
+  font-size: 10px;
+}
+.fx-chain-summary {
+  font-size: 9px;
+  color: var(--accent-lime);
+  margin-bottom: 5px;
+  line-height: 1.35;
+  word-break: break-all;
+}
+.param-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 4px 0;
+  font-size: 10px;
+}
+.param-row label {
+  color: var(--text-sub);
+  min-width: 68px;
+}
+.param-row input[type="range"] {
+  flex: 1;
+  min-width: 40px;
+}
+.param-val {
+  min-width: 42px;
+  text-align: right;
+  font-family: ui-monospace, monospace;
+  color: var(--text-main);
+  font-size: 9px;
+}
+.monitor-safety-box {
+  background: rgba(9, 12, 20, 0.72);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+}
+.monitor-warn-text {
+  font-size: 10px;
+  color: var(--accent-amber);
+  line-height: 1.45;
+  margin-top: 6px;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 14, 0.78);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+.modal-backdrop.open {
+  display: flex;
+}
+.modal-box {
+  background: var(--bg-card);
+  border: 1px solid var(--accent-cyan);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  padding: 12px;
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-weight: 800;
+  font-size: 13px;
+}
+.bar-range-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.bar-range-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.bar-range-hint {
+  font-size: 10px;
+  color: var(--accent-lime);
+  margin-top: 3px;
+}
+#busy-lock-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 7, 15, 0.86);
+  padding: 18px;
+  text-align: center;
+}
+#busy-lock-overlay.active {
+  display: flex;
+}
+.busy-lock-card {
+  background: var(--bg-card);
+  border: 2px solid var(--accent-amber);
+  box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.35), 0 12px 30px rgba(0, 0, 0, 0.75);
+  border-radius: 12px;
+  padding: 18px 22px;
+  max-width: 360px;
+  width: 100%;
+}
+.busy-spinner {
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 10px;
+  border: 3px solid rgba(0, 240, 255, 0.25);
+  border-top-color: var(--accent-cyan);
+  border-right-color: var(--accent-pink);
+  border-radius: 50%;
+  animation: busySpin 0.85s linear infinite;
+}
+@keyframes busySpin {
+  to { transform: rotate(360deg); }
+}
+.busy-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--accent-amber);
+  margin-bottom: 6px;
+}
+.busy-sub {
+  font-size: 11px;
+  color: var(--text-sub);
+  line-height: 1.5;
+}
+.toast {
+  position: fixed;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid var(--accent-cyan);
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 3000;
+  white-space: nowrap;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 全スライダー共通: 拡大目盛りポップアップ */
+#slider-zoom-popup {
+  position: fixed;
+  z-index: 5000;
+  display: none;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  margin-top: -14px;
+  background: #0d1527;
+  border: 2px solid var(--accent-cyan);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85), 0 0 14px rgba(0, 240, 255, 0.45);
+  border-radius: 10px;
+  padding: 9px 13px;
+  width: 214px;
+  text-align: center;
+}
+#slider-zoom-popup.show {
+  display: block;
+}
+.slider-zoom-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.slider-zoom-title {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.slider-zoom-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--accent-lime);
+  white-space: nowrap;
+}
+.slider-zoom-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8px;
+  color: var(--text-sub);
+  font-weight: 800;
+  margin-bottom: 3px;
+  letter-spacing: 0.02em;
+}
+.slider-zoom-ruler {
+  position: relative;
+  height: 14px;
+  background: #141e33;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.slider-zoom-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-lime));
+}
+.slider-zoom-lines {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  pointer-events: none;
+}
+.slider-zoom-line {
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+  height: 45%;
+  align-self: flex-end;
+}
+.slider-zoom-line.mid-line {
+  height: 100%;
+  border-right: 1.5px solid rgba(255, 255, 255, 0.55);
+}
+.slider-zoom-line:last-child {
+  border-right: none;
+}
+.slider-zoom-thumb {
+  position: absolute;
+  top: -1px;
+  bottom: 1px;
+  width: 4px;
+  background: #ffffff;
+  box-shadow: 0 0 6px var(--accent-pink);
+  transform: translateX(-50%);
+  border-radius: 2px;
+}
+
+@media (max-height: 440px) {
+  .fixed-header-cell,
+  .lane-area {
+    height: 68px;
+    min-height: 68px;
+  }
+  .fc-frame {
+    padding: 10px 14px;
+  }
+  .fc-lets-go-btn {
+    margin-top: 10px;
+    padding: 6px 18px;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- 全スライダー共通: 拡大目盛りポップアップ -->
+<div id="slider-zoom-popup">
+  <div class="slider-zoom-header">
+    <span id="slider-zoom-title" class="slider-zoom-title">PAN</span>
+    <span id="slider-zoom-val" class="slider-zoom-val">CENTER</span>
+  </div>
+  <div class="slider-zoom-ticks">
+    <span id="slider-zoom-min">L100%</span>
+    <span id="slider-zoom-mid">C</span>
+    <span id="slider-zoom-max">R100%</span>
+  </div>
+  <div class="slider-zoom-ruler">
+    <div id="slider-zoom-fill" class="slider-zoom-fill" style="left:50%; width:0%;"></div>
+    <div class="slider-zoom-lines">
+      <div class="slider-zoom-line"></div>
+      <div class="slider-zoom-line"></div>
+      <div class="slider-zoom-line"></div>
+      <div class="slider-zoom-line"></div>
+      <div class="slider-zoom-line mid-line"></div>
+      <div class="slider-zoom-line"></div>
+      <div class="slider-zoom-line"></div>
+      <div class="slider-zoom-line"></div>
+      <div class="slider-zoom-line"></div>
+      <div class="slider-zoom-line"></div>
+    </div>
+    <div id="slider-zoom-thumb" class="slider-zoom-thumb" style="left:50%;"></div>
+  </div>
+</div>
+
+<!-- タイトル画面 -->
+<section id="title-screen" aria-label="タイトル画面">
+  <div class="fc-ver-badge">Ver2.2</div>
+  <div class="fc-decor-stars">★ 8-BIT POP STUDIO ★</div>
+  <div class="fc-frame">
+    <div class="fc-wing-pill">【WING】</div>
+    <h1 class="fc-daw-title">Digital Audio Workstation</h1>
+    <div class="fc-sub-cute">♪ いつでもどこでもサウンドメイキング ♪</div>
+  </div>
+  <button id="lets-go-btn" class="fc-lets-go-btn" type="button">Let's go!</button>
+  <div id="start-menu" class="fc-start-menu">
+    <button id="btn-new-project" class="fc-choice-btn fc-choice-new" type="button">★ 新規で始める</button>
+    <button id="btn-load-wing-title" class="fc-choice-btn fc-choice-load" type="button">📂 .WING 読込</button>
+  </div>
+</section>
+
+<!-- ポップアップ演出 -->
+<section id="intro-sequence-overlay" aria-label="環境診断とスタート演出">
+  <div id="popup-step-1" class="popup-step-card">
+    <div id="spec-device-badge" class="spec-device-badge">DEVICE CHECK</div>
+    <div id="spec-main-text" class="spec-main-text">端末スペックを解析中...</div>
+    <div id="spec-detail-sub" class="spec-detail-sub"></div>
+    <button id="btn-popup-1-ok" class="popup-ok-btn" type="button">OK</button>
+  </div>
+  <div id="popup-step-2" class="popup-step-card">
+    <div class="spec-device-badge">READY TO START</div>
+    <div class="vocal-mono-warning-red">※ボーカル録音にはモノラルを推奨します</div>
+    <div class="cheer-banner-box">
+      <div id="cheer-word-display" class="cheer-word"></div>
+    </div>
+    <div style="margin-top: 8px;">
+      <button id="btn-skip-intro" class="btn-xs" type="button">すぐ開始する &gt;</button>
+    </div>
+  </div>
+</section>
+
+<!-- DAW メインアプリ -->
+<div id="daw-app">
+  <header class="top-bar">
+    <span class="brand-mini">【WING】 DAW</span>
+    <div class="tool-group">
+      <button id="btn-play" class="primary btn-xs" type="button">▶ 再生</button>
+      <button id="btn-stop" class="btn-xs" type="button">■ 停止</button>
+      <button id="btn-rec" class="pink btn-xs" type="button">● 録音</button>
+      <button id="btn-monitor" class="btn-xs" type="button" title="録音トラックの返し音(ヘッドホン推奨)">🎧 返し音: OFF</button>
+      <button id="btn-mic-setup" class="btn-xs" type="button" title="オーディオ入出力・モニター設定">⚙ 入出力</button>
+    </div>
+    <div class="tool-group">
+      <span class="mini-label">BPM</span>
+      <input id="input-bpm" type="number" min="40" max="240" value="120" style="width: 48px;" />
+      <button id="btn-click" class="btn-xs" type="button">♪ クリック</button>
+      <button id="btn-cursor-left" class="btn-xs active-cyan" type="button" title="カーソルをグリッド左へ移動">←</button>
+      <button id="btn-cursor-right" class="btn-xs active-cyan" type="button" title="カーソルをグリッド右へ移動">→</button>
+      <span id="time-display" class="time-readout">001.1.00</span>
+    </div>
+    <div class="tool-group">
+      <button id="btn-grid-vis" class="btn-xs active-cyan" type="button">グリッド</button>
+      <span class="mini-label">分割</span>
+      <select id="select-grid-div" title="グリッド分割数">
+        <option value="3">3</option>
+        <option value="4" selected>4</option>
+        <option value="8">8</option>
+        <option value="16">16</option>
+        <option value="32">32</option>
+      </select>
+      <button id="btn-snap" class="btn-xs active-lime" type="button">沿い: ON</button>
+      <span class="mini-label">小節</span>
+      <input id="input-bars" type="number" min="4" max="512" value="150" style="width: 52px;" />
+    </div>
+    <div class="tool-group">
+      <button id="btn-add-track" class="btn-xs" type="button">+ トラック</button>
+      <button id="btn-load-audio" class="btn-xs active-cyan" type="button">📂 読込</button>
+      <input id="file-audio-input" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.caf,.aiff,.aif" multiple style="display:none;" />
+    </div>
+    <div class="tool-group">
+      <button id="btn-undo" class="btn-xs active-amber" type="button" title="1つ前の作業に戻す">↩ 戻す</button>
+      <button id="btn-cut" class="btn-xs" type="button">✂ 分割</button>
+      <button id="btn-copy" class="btn-xs" type="button">📋 複写</button>
+      <button id="btn-paste" class="btn-xs" type="button">📌 貼付</button>
+      <button id="btn-del-clip" class="btn-xs" type="button">🗑 削除</button>
+    </div>
+    <div class="tool-group">
+      <button id="btn-export-wing" class="btn-xs active-lime" type="button" title="本体へ.WING ファイル保存">💾 保存(.WING)</button>
+      <button id="btn-import-wing" class="btn-xs active-amber" type="button" title="本体から.WING ファイル読込">📂 読込(.WING)</button>
+      <input id="file-wing-input" type="file" accept=".wing,.WING,application/json" style="display:none;" />
+      <button id="btn-export-mp3" class="primary btn-xs" type="button">🎵 MP3</button>
+      <button id="btn-back-title" class="btn-xs" type="button">タイトル</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <main class="arranger-pane">
+      <div id="fixed-track-headers" class="fixed-track-headers"></div>
+      <div id="arranger-scroll" class="arranger-scroll">
+        <div id="lanes-container"></div>
+        <div id="playhead" class="playhead-line" style="left: 0px;"></div>
+      </div>
+    </main>
+
+    <aside class="inspector-pane">
+      <div class="panel-card">
+        <div class="mixer-mode-bar">
+          <button id="btn-mixer-track" class="btn-xs active-cyan" type="button">🎚 選択トラック</button>
+          <button id="btn-mixer-master" class="btn-xs" type="button">🎛 マスター</button>
+        </div>
+        <div id="mixer-target-badge" class="mixer-target-badge">対象: トラック 1</div>
+        <div class="panel-title">
+          <span>プリセット</span>
+          <span id="active-preset-label" style="font-size: 10px; color: var(--accent-lime);">FLAT</span>
+        </div>
+        <div class="master-vol-row">
+          <span id="mixer-vol-label" style="font-weight: 700; color:var(--accent-lime);">TRK音量</span>
+          <input id="mixer-vol-slider" type="range" min="0" max="1.5" step="0.01" value="0.85" />
+          <span id="mixer-vol-val" style="min-width: 34px; text-align:right; font-family:monospace;">85%</span>
+        </div>
+        <div class="preset-grid">
+          <button class="btn-xs preset-btn" data-preset="ROCK" type="button">ROCK</button>
+          <button class="btn-xs preset-btn" data-preset="POP" type="button">POP</button>
+          <button class="btn-xs preset-btn" data-preset="CONCERT" type="button">コンサ</button>
+          <button class="btn-xs preset-btn" data-preset="BALLAD" type="button">バラ</button>
+          <button class="btn-xs preset-btn" data-preset="FLAT" type="button">FLAT</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title"><span>重ね掛け FX (リアルタイム)</span></div>
+        <div class="fx-tabs" id="fx-tabs">
+          <button class="btn-xs fx-tab-btn active-cyan" data-fx="eq" type="button">EQ</button>
+          <button class="btn-xs fx-tab-btn" data-fx="comp" type="button">COMP</button>
+          <button class="btn-xs fx-tab-btn" data-fx="sibil" type="button">Sibil</button>
+          <button class="btn-xs fx-tab-btn" data-fx="sat" type="button">Sat</button>
+          <button class="btn-xs fx-tab-btn" data-fx="dub" type="button">Dub</button>
+          <button class="btn-xs fx-tab-btn" data-fx="gate" type="button">Gate</button>
+          <button class="btn-xs fx-tab-btn" data-fx="duck" type="button">Duck</button>
+          <button class="btn-xs fx-tab-btn" data-fx="rev" type="button">REV</button>
+          <button class="btn-xs fx-tab-btn" data-fx="dly" type="button">DLY</button>
+          <button class="btn-xs fx-tab-btn" data-fx="max" type="button">MAX</button>
+        </div>
+        <div class="fx-active-control-bar">
+          <span id="fx-current-name" style="font-weight: 800; color:var(--accent-cyan);">EQ</span>
+          <button id="btn-fx-power" class="btn-xs" type="button">OFF</button>
+        </div>
+        <div id="fx-chain-summary" class="fx-chain-summary">有効 FX: なし (OFF)</div>
+        <div id="fx-params-container"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- モーダル: オーディオ入出力・モニター設定 -->
+<div id="modal-mic" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span>⚙ オーディオ入出力・返し音モニター設定</span>
+      <button id="close-modal-mic" class="btn-xs" type="button">✕</button>
+    </div>
+    <p style="font-size: 11px; color: var(--text-sub); margin-top: 0;">
+      マイクやオーディオIF・イヤホンを接続後、「更新」を押して選択してください。
+    </p>
+    <div style="margin-bottom: 10px;">
+      <label class="mini-label" style="display:block; margin-bottom:4px;">🎤 入力デバイス（録音）</label>
+      <select id="mic-device-select" style="width: 100%;"></select>
+    </div>
+    <div style="margin-bottom: 10px;">
+      <label class="mini-label" style="display:block; margin-bottom:4px;">🔊 出力デバイス（再生・モニター）</label>
+      <select id="output-device-select" style="width: 100%;"></select>
+      <div id="output-device-note" style="font-size: 10px; color: var(--text-sub); margin-top: 4px;"></div>
+    </div>
+
+    <div class="monitor-safety-box">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+        <span style="font-size:11px; font-weight:800; color:var(--accent-cyan);">🎧 録音トラック返し音（モニター）</span>
+        <button id="btn-modal-monitor-toggle" class="btn-xs" type="button">OFF</button>
+      </div>
+      <div class="param-row" style="margin:6px 0;">
+        <label style="min-width:86px;">返し音ボリューム</label>
+        <input id="monitor-vol-slider" type="range" min="0" max="1.2" step="0.01" value="0.7" />
+        <span id="monitor-vol-val" class="param-val">70%</span>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
+        <span style="font-size:10px; color:var(--text-main);">ハウリング抑制フィルター（高域・超低域カット）</span>
+        <button id="btn-monitor-anti-fb" class="btn-xs active-lime" type="button">ON</button>
+      </div>
+      <div class="monitor-warn-text">
+        ※ハウリング防止のため、返し音を使う際は必ずヘッドホン・イヤホンをご使用ください（スピーカー出力ではマイクが音を拾いループ発振します）。オーディオIFの「Direct Monitor」がONの場合は二重に聞こえるため本アプリ側はOFFにしてください。
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <button id="btn-refresh-mics" class="btn-xs" type="button">🔄 更新</button>
+      <button id="btn-save-mic-choice" class="primary btn-xs" type="button">決定 (OK)</button>
+    </div>
+  </div>
+</div>
+
+<!-- モーダル: MP3 書き出し -->
+<div id="modal-export" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span>🎵 MIX MP3 書き出し設定</span>
+      <button id="close-modal-export" class="btn-xs" type="button">✕</button>
+    </div>
+    <div style="margin-bottom: 8px;">
+      <label class="mini-label">書き出しファイル名</label>
+      <input id="export-filename" type="text" value="WING_DAW_Mix" style="width:100%; margin-top:3px;" />
+    </div>
+    <div style="margin-bottom: 10px;">
+      <label class="mini-label">書き出し範囲(小節数)</label>
+      <div class="bar-range-box" style="margin-top: 4px; margin-bottom: 2px;">
+        <div class="bar-range-item">
+          <span>開始小節:</span>
+          <input id="export-start-bar" type="number" min="1" max="512" value="1" style="width: 64px;" />
+        </div>
+        <span style="font-weight:800; color: var(--accent-cyan);">~</span>
+        <div class="bar-range-item">
+          <span>終了小節:</span>
+          <input id="export-end-bar" type="number" min="1" max="512" value="150" style="width: 64px;" />
+        </div>
+        <button id="btn-export-auto-range" class="btn-xs active-cyan" type="button">自動判別</button>
+      </div>
+      <div id="export-range-hint" class="bar-range-hint"></div>
+    </div>
+    <div style="margin-bottom: 6px; display: flex; gap:6px;">
+      <button id="btn-export-select-all" class="btn-xs" type="button">全選択</button>
+      <button id="btn-export-select-none" class="btn-xs" type="button">全解除</button>
+    </div>
+    <div id="export-track-checkboxes" style="margin-bottom: 12px;"></div>
+    <div style="display: flex; justify-content: flex-end;">
+      <button id="btn-run-export" class="primary" type="button">MP3 書き出し実行</button>
+    </div>
+  </div>
+</div>
+
+<!-- 操作ロックオーバーレイ -->
+<div id="busy-lock-overlay" aria-live="assertive" aria-busy="true">
+  <div class="busy-lock-card">
+    <div class="busy-spinner"></div>
+    <div id="busy-lock-title" class="busy-title">処理中...</div>
+    <div id="busy-lock-sub" class="busy-sub">メモリを最適化しています。</div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const FX_KEYS = ['eq', 'comp', 'sibil', 'sat', 'dub', 'gate', 'duck', 'rev', 'dly', 'max'];
+const FX_LABELS = {
+  eq: 'EQ', comp: 'COMP', sibil: 'Sibil',
+  sat: 'Sat', dub: 'Dub', gate: 'Gate',
+  duck: 'Duck', rev: 'REV', dly: 'DLY', max: 'MAX'
+};
+
+const DEFAULT_BEATS_PER_BAR = 4;
+const DEFAULT_BPM = 120;
+const DEFAULT_FIVE_MIN_BARS = Math.round(300 / ((60 / DEFAULT_BPM) * DEFAULT_BEATS_PER_BAR));
+const PX_PER_SEC = 70;
+const RECOMMENDED_MAX_TRACKS = 16;
+const MAX_UNDO_STEPS = 12;
+const WAVE_TILE_MAX_W = 2048;
+
+let isOperationLocked = false;
+let isFinalizingRecording = false;
+let pendingStopAfterRecordingFinalize = false;
+let introTimers = [];
+let lameScriptPromise = null;
+
+function flushButtonPaint(el) {
+  if (!el) return;
+  void el.offsetWidth;
+}
+
+function setBtnState(el, activeClass, isActive) {
+  if (!el) return;
+  el.classList.toggle(activeClass, Boolean(isActive));
+  flushButtonPaint(el);
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function formatWingName(rawName) {
+  const trimmed = (rawName || 'WING_Project').trim() || 'WING_Project';
+  return /\.wing$/i.test(trimmed) ? trimmed.slice(0, -5) + '.WING' : `${trimmed}.WING`;
+}
+
+function yieldToMainThread(ms = 20) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function loadLameJsOnce() {
+  if (window.lamejs && window.lamejs.Mp3Encoder) return Promise.resolve(true);
+  if (lameScriptPromise) return lameScriptPromise;
+  lameScriptPromise = new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
+    s.async = true;
+    s.onload = () => resolve(Boolean(window.lamejs && window.lamejs.Mp3Encoder));
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+  return lameScriptPromise;
+}
+
+function setOperationLock(locked, title = '処理中...', sub = 'メモリを最適化しています。') {
+  isOperationLocked = Boolean(locked);
+  document.getElementById('busy-lock-title').textContent = title;
+  document.getElementById('busy-lock-sub').textContent = sub;
+  document.getElementById('busy-lock-overlay').classList.toggle('active', isOperationLocked);
+  updateUndoButtonState();
+}
+
+function detectDeviceAndFiveMinTracks() {
+  const ua = navigator.userAgent || '';
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  const deviceLabel = isMobile ? 'スマホ' : 'PC';
+  const memGB = navigator.deviceMemory || null;
+  const cores = navigator.hardwareConcurrency || 4;
+  let predictedTracks = isMobile ? 4 : 10;
+
+  if (isMobile) {
+    if (memGB !== null && memGB <= 4) predictedTracks = 2;
+    else if (memGB !== null && memGB >= 8) predictedTracks = 6;
+    else if (cores <= 4) predictedTracks = 3;
+  } else {
+    if (memGB !== null && memGB >= 16 && cores >= 8) predictedTracks = 16;
+    else if (cores >= 8) predictedTracks = 12;
+    else if (cores <= 4) predictedTracks = 6;
+  }
+
+  return {
+    deviceLabel,
+    predictedTracks,
+    specSummary: `5分基準 / CPU目安: ${cores}${memGB ? ` / メモリ目安: 約${memGB}GB` : ''}`
+  };
+}
+
+function clearIntroTimers() {
+  introTimers.forEach((id) => clearTimeout(id));
+  introTimers = [];
+}
+
+function launchNewProjectWithSequence() {
+  if (isOperationLocked) return;
+  clearIntroTimers();
+  state.projectId = 'proj_' + Date.now();
+  state.projectName = formatWingName('新規プロジェクト');
+  state.bpm = DEFAULT_BPM;
+  state.bars = DEFAULT_FIVE_MIN_BARS;
+  state.mixerViewMode = 'track';
+  undoStack.length = 0;
+  document.getElementById('input-bpm').value = state.bpm;
+  document.getElementById('input-bars').value = state.bars;
+  initDefaultTracks();
+  setPlayhead(0, false);
+
+  const info = detectDeviceAndFiveMinTracks();
+  document.getElementById('spec-device-badge').textContent =
+    info.deviceLabel === 'スマホ' ? 'SMARTPHONE SPEC CHECK' : 'PC SPEC CHECK';
+  document.getElementById('spec-main-text').innerHTML =
+    `あなたの${info.deviceLabel}では予測使用トラック数は <span class="spec-track-highlight">${info.predictedTracks} トラック</span>です。`;
+  document.getElementById('spec-detail-sub').textContent = `判定条件: ${info.specSummary}`;
+
+  document.getElementById('popup-step-1').classList.add('active');
+  document.getElementById('popup-step-2').classList.remove('active');
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('intro-sequence-overlay').classList.add('active');
+}
+
+function proceedToSecondPopup() {
+  clearIntroTimers();
+  document.getElementById('popup-step-1').classList.remove('active');
+  document.getElementById('popup-step-2').classList.add('active');
+  const cheerEl = document.getElementById('cheer-word-display');
+  cheerEl.className = 'cheer-word cheer-good-luck';
+  cheerEl.textContent = 'Good luck';
+  const t1 = setTimeout(() => {
+    cheerEl.className = 'cheer-word cheer-music-life';
+    cheerEl.textContent = 'MUSIC LIFE';
+  }, 1200);
+  const t2 = setTimeout(() => {
+    finishIntroAndEnterDaw();
+  }, 2300);
+  introTimers.push(t1, t2);
+}
+
+function finishIntroAndEnterDaw() {
+  clearIntroTimers();
+  document.getElementById('intro-sequence-overlay').classList.remove('active');
+  document.getElementById('popup-step-1').classList.remove('active');
+  document.getElementById('popup-step-2').classList.remove('active');
+  enterDawScreen();
+  showToast('MUSIC LIFE!');
+}
+
+function makeDefaultFxSet() {
+  return {
+    eq: { enabled: false, lowGain: 0, midGain: 0, highGain: 0, midFreq: 1000 },
+    comp: { enabled: false, threshold: -22, ratio: 3.0, attack: 0.01, release: 0.22 },
+    sibil: { enabled: false, freq: 6500, amount: 0.45 },
+    sat: { enabled: false, drive: 0.32 },
+    dub: { enabled: false, width: 0.65, mix: 0.3 },
+    gate: { enabled: false, threshold: -52, release: 0.14 },
+    duck: { enabled: false, time: 0.28, feedback: 0.32, duckAmount: 0.45 },
+    rev: { enabled: false, wet: 0.3, decay: 1.7 },
+    dly: { enabled: false, wet: 0.24, time: 0.25, feedback: 0.28 },
+    max: { enabled: false, gain: 1.08, ceiling: -1.2 }
+  };
+}
+
+const PRESETS = {
+  FLAT: { label: 'FLAT', fx: makeDefaultFxSet() },
+  ROCK: {
+    label: 'ROCK',
+    fx: {
+      ...makeDefaultFxSet(),
+      eq: { enabled: true, lowGain: 3.5, midGain: 1.5, highGain: 3.0, midFreq: 2000 },
+      comp: { enabled: true, threshold: -22, ratio: 3.5, attack: 0.008, release: 0.18 },
+      sat: { enabled: true, drive: 0.36 },
+      rev: { enabled: true, wet: 0.18, decay: 1.3 },
+      max: { enabled: true, gain: 1.08, ceiling: -1.2 }
+    }
+  },
+  POP: {
+    label: 'POP',
+    fx: {
+      ...makeDefaultFxSet(),
+      eq: { enabled: true, lowGain: 2.2, midGain: 1.8, highGain: 2.8, midFreq: 1800 },
+      comp: { enabled: true, threshold: -22, ratio: 3.0, attack: 0.01, release: 0.2 },
+      sibil: { enabled: true, freq: 6400, amount: 0.45 },
+      dub: { enabled: true, width: 0.65, mix: 0.26 },
+      duck: { enabled: true, time: 0.28, feedback: 0.3, duckAmount: 0.42 },
+      rev: { enabled: true, wet: 0.22, decay: 1.5 },
+      max: { enabled: true, gain: 1.06, ceiling: -1.2 }
+    }
+  },
+  CONCERT: {
+    label: 'コンサート',
+    fx: {
+      ...makeDefaultFxSet(),
+      eq: { enabled: true, lowGain: 2.2, midGain: 1.0, highGain: 2.0, midFreq: 1500 },
+      comp: { enabled: true, threshold: -22, ratio: 2.6, attack: 0.015, release: 0.28 },
+      dub: { enabled: true, width: 0.75, mix: 0.32 },
+      rev: { enabled: true, wet: 0.38, decay: 2.3 },
+      dly: { enabled: true, wet: 0.2, time: 0.34, feedback: 0.3 },
+      max: { enabled: true, gain: 1.05, ceiling: -1.5 }
+    }
+  },
+  BALLAD: {
+    label: 'バラード',
+    fx: {
+      ...makeDefaultFxSet(),
+      eq: { enabled: true, lowGain: 1.6, midGain: 2.0, highGain: 1.8, midFreq: 1200 },
+      comp: { enabled: true, threshold: -24, ratio: 2.4, attack: 0.014, release: 0.26 },
+      sibil: { enabled: true, freq: 6000, amount: 0.4 },
+      sat: { enabled: true, drive: 0.2 },
+      duck: { enabled: true, time: 0.32, feedback: 0.28, duckAmount: 0.45 },
+      rev: { enabled: true, wet: 0.3, decay: 1.9 },
+      max: { enabled: true, gain: 1.04, ceiling: -1.5 }
+    }
+  }
+};
+
+function mergeFxWithDefaults(srcFx) {
+  const base = makeDefaultFxSet();
+  if (!srcFx) return base;
+  FX_KEYS.forEach((k) => {
+    if (srcFx[k] && typeof srcFx[k] === 'object') {
+      base[k] = { ...base[k], ...srcFx[k], enabled: Boolean(srcFx[k].enabled) };
+    }
+  });
+  return base;
+}
+
+function getEnabledFxNames(fxObj) {
+  return FX_KEYS.filter((k) => fxObj[k] && fxObj[k].enabled).map((k) => FX_LABELS[k]);
+}
+
+const state = {
+  projectId: 'proj_' + Date.now(),
+  projectName: '新規プロジェクト.WING',
+  bpm: DEFAULT_BPM,
+  bars: DEFAULT_FIVE_MIN_BARS,
+  beatsPerBar: DEFAULT_BEATS_PER_BAR,
+  gridDivision: 4,
+  clickEnabled: false,
+  gridVisible: true,
+  snapEnabled: true,
+  isPlaying: false,
+  isRecording: false,
+  playheadSec: 0,
+  selectedTrackId: null,
+  selectedClipId: null,
+  clipboardClip: null,
+  selectedMicId: '',
+  selectedOutputId: '',
+  recArmedTrackId: null,
+  inputMonitorEnabled: false,
+  monitorVolume: 0.7,
+  monitorAntiFeedback: true,
+  mixerViewMode: 'track',
+  masterMixVolume: 0.9,
+  activePreset: 'FLAT',
+  activeFxTab: 'eq',
+  masterFx: makeDefaultFxSet(),
+  tracks: []
+};
+
+const undoStack = [];
+
+function captureUndoSnapshot(label = '') {
+  if (isOperationLocked || state.isRecording) return;
+  undoStack.push({
+    label,
+    bpm: state.bpm,
+    bars: state.bars,
+    gridDivision: state.gridDivision,
+    selectedTrackId: state.selectedTrackId,
+    selectedClipId: state.selectedClipId,
+    recArmedTrackId: state.recArmedTrackId,
+    mixerViewMode: state.mixerViewMode,
+    masterMixVolume: state.masterMixVolume,
+    activePreset: state.activePreset,
+    masterFx: mergeFxWithDefaults(state.masterFx),
+    tracks: state.tracks.map((t) => ({
+      id: t.id,
+      name: t.name,
+      isMono: t.isMono,
+      muted: t.muted,
+      solo: t.solo,
+      volume: t.volume,
+      pan: t.pan,
+      activePreset: t.activePreset || 'FLAT',
+      fx: mergeFxWithDefaults(t.fx),
+      autoRead: t.autoRead,
+      autoWrite: t.autoWrite,
+      automation: (t.automation || []).map((pt) => ({ ...pt })),
+      clips: (t.clips || []).map((c) => ({
+        id: c.id,
+        name: c.name,
+        audioBuffer: c.audioBuffer,
+        wavePeaks: c.wavePeaks || null,
+        startSec: c.startSec,
+        offsetSec: c.offsetSec,
+        durationSec: c.durationSec,
+        pitchSemitone: c.pitchSemitone || 0
+      }))
+    }))
+  });
+  if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
+  updateUndoButtonState();
+}
+
+function updateUndoButtonState() {
+  const btn = document.getElementById('btn-undo');
+  if (!btn) return;
+  btn.disabled = undoStack.length === 0 || isOperationLocked;
+  btn.style.opacity = undoStack.length === 0 ? '0.45' : '1';
+  flushButtonPaint(btn);
+}
+
+function undoLastAction() {
+  if (isOperationLocked || state.isRecording || undoStack.length === 0) return;
+  const snap = undoStack.pop();
+  if (state.isPlaying) stopPlayback();
+  Object.assign(state, {
+    bpm: snap.bpm,
+    bars: snap.bars,
+    gridDivision: snap.gridDivision,
+    selectedTrackId: snap.selectedTrackId,
+    selectedClipId: snap.selectedClipId,
+    recArmedTrackId: snap.recArmedTrackId,
+    mixerViewMode: snap.mixerViewMode,
+    masterMixVolume: snap.masterMixVolume,
+    activePreset: snap.activePreset,
+    masterFx: mergeFxWithDefaults(snap.masterFx),
+    tracks: snap.tracks
+  });
+  document.getElementById('input-bpm').value = state.bpm;
+  document.getElementById('input-bars').value = state.bars;
+  document.getElementById('select-grid-div').value = String(state.gridDivision);
+  syncToolbarToggleButtons();
+  if (audioCtx) {
+    ensureAudioEngine();
+    applyAllEffectsToLiveAudio(0.03);
+  }
+  syncInspectorUI(true);
+  renderTracks(true);
+  updateUndoButtonState();
+  showToast(snap.label ? `1つ前に戻しました (${snap.label})` : '1つ前に戻しました');
+}
+
+function getNextTrackNumber() {
+  let maxNum = 0;
+  state.tracks.forEach((t) => {
+    const m = (t.name || '').match(/^トラック\s*(\d+)$/);
+    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+  });
+  return Math.max(maxNum + 1, state.tracks.length + 1);
+}
+
+function getSelectedTrack() {
+  return state.tracks.find((t) => t.id === state.selectedTrackId) || state.tracks[0] || null;
+}
+
+function getCurrentMixerTarget() {
+  if (state.mixerViewMode === 'master') {
+    return {
+      isMaster: true,
+      label: 'マスタートラック',
+      preset: state.activePreset,
+      fx: state.masterFx,
+      volume: state.masterMixVolume
+    };
+  }
+  const trk = getSelectedTrack();
+  if (!trk) {
+    return {
+      isMaster: true,
+      label: 'マスタートラック',
+      preset: state.activePreset,
+      fx: state.masterFx,
+      volume: state.masterMixVolume
+    };
+  }
+  return {
+    isMaster: false,
+    track: trk,
+    label: `選択中: ${trk.name}`,
+    preset: trk.activePreset || 'FLAT',
+    fx: trk.fx,
+    volume: trk.volume
+  };
+}
+
+function syncHeaderSelectionHighlights() {
+  const fixedHeaders = document.getElementById('fixed-track-headers');
+  if (!fixedHeaders) return;
+  state.tracks.forEach((track, idx) => {
+    const hCell = fixedHeaders.children[idx];
+    if (!hCell) return;
+    const isSelectedRow = state.mixerViewMode === 'track' && state.selectedTrackId === track.id;
+    hCell.classList.toggle('selected-header', isSelectedRow);
+  });
+  flushButtonPaint(fixedHeaders);
+}
+
+function selectTrackForInspector(trackId, switchToTrackView = true) {
+  if (isOperationLocked) return;
+  const trk = state.tracks.find((t) => t.id === trackId);
+  if (!trk) return;
+  state.selectedTrackId = trk.id;
+  if (switchToTrackView) state.mixerViewMode = 'track';
+  syncInspectorUI(true);
+  syncHeaderSelectionHighlights();
+}
+
+function getSecondsPerBar() {
+  return (60 / Math.max(40, state.bpm)) * state.beatsPerBar;
+}
+
+function createDefaultTrack(name = null, isMono = false) {
+  const nextNum = getNextTrackNumber();
+  return {
+    id: 'trk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+    name: name || `トラック ${nextNum}`,
+    isMono: Boolean(isMono),
+    muted: false,
+    solo: false,
+    volume: 0.85,
+    pan: 0,
+    activePreset: 'FLAT',
+    fx: makeDefaultFxSet(),
+    autoRead: true,
+    autoWrite: false,
+    automation: [],
+    clips: []
+  };
+}
+
+function initDefaultTracks() {
+  const firstTrack = createDefaultTrack('トラック 1', false);
+  state.tracks = [firstTrack];
+  state.selectedTrackId = firstTrack.id;
+  state.recArmedTrackId = firstTrack.id;
+  syncToolbarToggleButtons();
+  updateUndoButtonState();
+  syncInspectorUI(true);
+}
+
+function adjustBarsToFitEndSec(endSec) {
+  const neededBars = Math.ceil((endSec + 0.05) / getSecondsPerBar());
+  if (neededBars > state.bars) {
+    state.bars = Math.min(512, Math.max(4, neededBars));
+    const barsInput = document.getElementById('input-bars');
+    if (barsInput) barsInput.value = state.bars;
+  }
+}
+
+function syncBarsWithAllClips() {
+  let maxEnd = 0;
+  state.tracks.forEach((t) => {
+    t.clips.forEach((c) => {
+      const end = (c.startSec || 0) + (c.durationSec || 0);
+      if (end > maxEnd) maxEnd = end;
+    });
+  });
+  if (maxEnd > 0) adjustBarsToFitEndSec(maxEnd);
+}
+
+// オートメーション処理
+function recordAutomationPoint(track, timeSec, vol, pan) {
+  if (!track || !track.autoWrite) return;
+  if (!Array.isArray(track.automation)) track.automation = [];
+  const t = Number(Math.max(0, timeSec).toFixed(3));
+  const existingIdx = track.automation.findIndex((pt) => Math.abs(pt.time - t) < 0.02);
+  const pt = { time: t, vol: Number(vol.toFixed(3)), pan: Number(pan.toFixed(3)) };
+  if (existingIdx !== -1) track.automation[existingIdx] = pt;
+  else track.automation.push(pt);
+  track.automation.sort((a, b) => a.time - b.time);
+}
+
+function getAutomationAtTime(track, timeSec) {
+  if (!track || !track.autoRead || !track.automation || track.automation.length === 0) {
+    return { vol: track ? track.volume : 0.85, pan: track ? track.pan : 0 };
+  }
+  const pts = track.automation;
+  if (timeSec <= pts[0].time) return { vol: pts[0].vol, pan: pts[0].pan };
+  const last = pts[pts.length - 1];
+  if (timeSec >= last.time) return { vol: last.vol, pan: last.pan };
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    if (timeSec >= a.time && timeSec <= b.time) {
+      const ratio = (timeSec - a.time) / Math.max(0.0001, b.time - a.time);
+      return {
+        vol: a.vol + (b.vol - a.vol) * ratio,
+        pan: a.pan + (b.pan - a.pan) * ratio
+      };
+    }
+  }
+  return { vol: track.volume, pan: track.pan };
+}
+
+function clearTrackAutomation(track) {
+  if (!track || !track.automation || track.automation.length === 0) return;
+  captureUndoSnapshot('オートメーション消去');
+  track.automation = [];
+  showToast(`「${track.name}」のオートメーションを消去しました`);
+}
+
+// Web Audio Engine & ハウリング対策済みインプットモニター
+let audioCtx = null;
+let masterInputNode = null;
+let masterEffectControls = null;
+const trackAudioRigs = new Map();
+let activeSourceNodes = [];
+let playStartCtxTime = 0;
+let playStartOffsetSec = 0;
+let lastClickBeatIndex = -1;
+let mediaRecorder = null;
+let recChunks = [];
+let recStartTimeSec = 0;
+let recTargetTrackId = null;
+
+// インプットモニター専用ノード群
+let monitorStream = null;
+let monitorSourceNode = null;
+let monitorHpFilter = null;
+let monitorLpFilter = null;
+let monitorNotchFilter = null;
+let monitorGainNode = null;
+let monitorPanNode = null;
+let monitorConnectedTrackId = null;
+
+const SATURATION_CURVE_TABLE = Array.from({ length: 33 }, (_, idx) => {
+  const driveAmount = idx / 32;
+  const samples = 512;
+  const curve = new Float32Array(samples);
+  const k = Math.max(0.02, driveAmount) * 24;
+  for (let i = 0; i < samples; i++) {
+    const x = (i * 2) / samples - 1;
+    curve[i] = ((1 + k) * x) / (1 + k * Math.abs(x));
+  }
+  return curve;
+});
+
+function getPrebuiltSaturationCurve(driveAmount) {
+  const clamped = Math.max(0, Math.min(1, driveAmount || 0));
+  return SATURATION_CURVE_TABLE[Math.round(clamped * 32)];
+}
+
+function createImpulseResponse(ctx, durationSec = 2.0, decay = 2.0) {
+  const rate = ctx.sampleRate || 44100;
+  const length = Math.max(1, Math.floor(rate * Math.min(3.5, durationSec)));
+  const impulse = ctx.createBuffer(2, length, rate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+    }
+  }
+  return impulse;
+}
+
+async function applySelectedOutputDevice(deviceId) {
+  if (!audioCtx) return false;
+  if (typeof audioCtx.setSinkId !== 'function') {
+    return false;
+  }
+  try {
+    await audioCtx.setSinkId(deviceId || '');
+    return true;
+  } catch (err) {
+    console.warn('出力デバイスの切り替えに失敗:', err);
+    return false;
+  }
+}
+
+function unlockAudioForGestureSync() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return null;
+  if (!audioCtx || audioCtx.state === 'closed') {
+    audioCtx = new AudioContextClass({ latencyHint: 'interactive' });
+    if (state.selectedOutputId) {
+      applySelectedOutputDevice(state.selectedOutputId);
+    }
+  }
+  if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+    try { audioCtx.resume(); } catch (_) {}
+  }
+  return audioCtx;
+}
+
+async function resumeAudioContextAsync() {
+  unlockAudioForGestureSync();
+  if (!audioCtx) return null;
+  if (audioCtx.state !== 'running') {
+    try { await audioCtx.resume(); } catch (_) {}
+  }
+  return audioCtx;
+}
+
+function buildEffectChain(ctx, destinationNode) {
+  const inputNode = ctx.createGain();
+  inputNode.gain.value = 1.0;
+
+  const low = ctx.createBiquadFilter();
+  low.type = 'lowshelf';
+  low.frequency.value = 140;
+
+  const mid = ctx.createBiquadFilter();
+  mid.type = 'peaking';
+  mid.Q.value = 1.2;
+
+  const high = ctx.createBiquadFilter();
+  high.type = 'highshelf';
+  high.frequency.value = 6500;
+
+  const deEsser = ctx.createBiquadFilter();
+  deEsser.type = 'peaking';
+  deEsser.Q.value = 3.0;
+
+  const gateGain = ctx.createGain();
+  gateGain.gain.value = 1.0;
+
+  const comp = ctx.createDynamicsCompressor();
+  comp.knee.value = 10;
+
+  const satDry = ctx.createGain();
+  const satShaper = ctx.createWaveShaper();
+  satShaper.curve = getPrebuiltSaturationCurve(0.32);
+  satShaper.oversample = '2x';
+  const satWet = ctx.createGain();
+  const satSum = ctx.createGain();
+
+  const dubSum = ctx.createGain();
+  const dubWet = ctx.createGain();
+  const dL = ctx.createDelay(0.2);
+  const dR = ctx.createDelay(0.2);
+  dL.delayTime.value = 0.018;
+  dR.delayTime.value = 0.027;
+  const pL = ctx.createStereoPanner();
+  const pR = ctx.createStereoPanner();
+  pL.pan.value = -0.8;
+  pR.pan.value = 0.8;
+  const lfo = ctx.createOscillator();
+  lfo.type = 'sine';
+  lfo.frequency.value = 0.45;
+  const lfoGainL = ctx.createGain();
+  const lfoGainR = ctx.createGain();
+  lfoGainL.gain.value = 0.0025;
+  lfoGainR.gain.value = -0.0025;
+  lfo.connect(lfoGainL);
+  lfo.connect(lfoGainR);
+  lfoGainL.connect(dL.delayTime);
+  lfoGainR.connect(dR.delayTime);
+  try { lfo.start(); } catch (_) {}
+
+  const duckDelay = ctx.createDelay(2.0);
+  const duckFb = ctx.createGain();
+  const duckEnv = ctx.createGain();
+  const duckWet = ctx.createGain();
+
+  const rev = ctx.createConvolver();
+  rev.buffer = createImpulseResponse(ctx, 2.0, 2.0);
+  const revWet = ctx.createGain();
+  const revDry = ctx.createGain();
+
+  const dly = ctx.createDelay(2.0);
+  const dlyFb = ctx.createGain();
+  const dlyWet = ctx.createGain();
+
+  const outGain = ctx.createGain();
+  outGain.gain.value = 0.9;
+
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -2.0;
+  limiter.knee.value = 2.0;
+  limiter.ratio.value = 16.0;
+  limiter.attack.value = 0.003;
+  limiter.release.value = 0.08;
+
+  inputNode.connect(low);
+  low.connect(mid);
+  mid.connect(high);
+  high.connect(deEsser);
+  deEsser.connect(gateGain);
+  gateGain.connect(comp);
+
+  comp.connect(satDry);
+  comp.connect(satShaper);
+  satShaper.connect(satWet);
+  satDry.connect(satSum);
+  satWet.connect(satSum);
+
+  satSum.connect(dubSum);
+  satSum.connect(dL);
+  satSum.connect(dR);
+  dL.connect(pL);
+  dR.connect(pR);
+  pL.connect(dubWet);
+  pR.connect(dubWet);
+  dubWet.connect(dubSum);
+
+  dubSum.connect(duckDelay);
+  duckDelay.connect(duckFb);
+  duckFb.connect(duckDelay);
+  duckDelay.connect(duckEnv);
+  duckEnv.connect(duckWet);
+  duckWet.connect(revDry);
+  duckWet.connect(rev);
+
+  dubSum.connect(revDry);
+  revDry.connect(outGain);
+  dubSum.connect(rev);
+  rev.connect(revWet);
+  revWet.connect(outGain);
+
+  dubSum.connect(dly);
+  dly.connect(dlyFb);
+  dlyFb.connect(dly);
+  dly.connect(dlyWet);
+  dlyWet.connect(outGain);
+
+  outGain.connect(limiter);
+  limiter.connect(destinationNode);
+
+  return {
+    inputNode, low, mid, high, deEsser, gateGain, comp,
+    satShaper, satWet, satDry, dubPanL: pL, dubPanR: pR, dubWet,
+    dubLfo: lfo, dubLfoGainL: lfoGainL, dubLfoGainR: lfoGainR,
+    duckDelay, duckFb, duckEnv, duckWet, rev, revWet, revDry,
+    dly, dlyFb, dlyWet, outGain, limiter, currentDecay: 2.0
+  };
+}
+
+function applyFxSetToControls(ctx, ctrl, fxObj, extraGainMult = 1.0, smoothTime = 0.045) {
+  if (!ctx || !ctrl || !fxObj) return;
+  const now = ctx.currentTime;
+
+  const eqOn = Boolean(fxObj.eq && fxObj.eq.enabled);
+  ctrl.low.gain.setTargetAtTime(eqOn ? fxObj.eq.lowGain : 0, now, smoothTime);
+  ctrl.mid.frequency.setTargetAtTime(fxObj.eq.midFreq, now, smoothTime);
+  ctrl.mid.gain.setTargetAtTime(eqOn ? fxObj.eq.midGain : 0, now, smoothTime);
+  ctrl.high.gain.setTargetAtTime(eqOn ? fxObj.eq.highGain : 0, now, smoothTime);
+
+  const sibOn = Boolean(fxObj.sibil && fxObj.sibil.enabled);
+  ctrl.deEsser.frequency.setTargetAtTime(fxObj.sibil.freq, now, smoothTime);
+  ctrl.deEsser.gain.setTargetAtTime(sibOn ? -fxObj.sibil.amount * 11 : 0, now, smoothTime);
+
+  const satOn = Boolean(fxObj.sat && fxObj.sat.enabled);
+  const targetCurve = getPrebuiltSaturationCurve(Math.max(0.05, fxObj.sat.drive));
+  if (ctrl.satShaper.curve !== targetCurve) ctrl.satShaper.curve = targetCurve;
+  ctrl.satWet.gain.setTargetAtTime(satOn ? Math.min(0.75, 0.22 + fxObj.sat.drive * 0.55) : 0, now, smoothTime);
+  ctrl.satDry.gain.setTargetAtTime(satOn ? 0.72 : 1.0, now, smoothTime);
+
+  const dubOn = Boolean(fxObj.dub && fxObj.dub.enabled);
+  const spread = Math.max(0.1, Math.min(1.0, fxObj.dub.width));
+  ctrl.dubPanL.pan.setTargetAtTime(-0.85 * spread, now, smoothTime);
+  ctrl.dubPanR.pan.setTargetAtTime(0.85 * spread, now, smoothTime);
+  ctrl.dubLfoGainL.gain.setTargetAtTime(0.0025 * spread, now, smoothTime);
+  ctrl.dubLfoGainR.gain.setTargetAtTime(-0.0025 * spread, now, smoothTime);
+  ctrl.dubWet.gain.setTargetAtTime(dubOn ? Math.min(0.75, fxObj.dub.mix * 0.7) : 0, now, smoothTime);
+
+  const duckOn = Boolean(fxObj.duck && fxObj.duck.enabled);
+  ctrl.duckDelay.delayTime.setTargetAtTime(Math.min(1.5, Math.max(0.04, fxObj.duck.time)), now, smoothTime);
+  ctrl.duckFb.gain.setTargetAtTime(Math.min(0.75, Math.max(0, fxObj.duck.feedback)), now, smoothTime);
+  ctrl.duckWet.gain.setTargetAtTime(duckOn && fxObj.duck.duckAmount > 0.01 ? Math.min(0.75, fxObj.duck.duckAmount * 0.65) : 0, now, smoothTime);
+
+  const compOn = Boolean(fxObj.comp && fxObj.comp.enabled);
+  ctrl.comp.threshold.setTargetAtTime(compOn ? fxObj.comp.threshold : 0, now, smoothTime);
+  ctrl.comp.ratio.setTargetAtTime(compOn ? fxObj.comp.ratio : 1, now, smoothTime);
+  ctrl.comp.attack.setTargetAtTime(fxObj.comp.attack, now, smoothTime);
+  ctrl.comp.release.setTargetAtTime(fxObj.comp.release, now, smoothTime);
+
+  const revOn = Boolean(fxObj.rev && fxObj.rev.enabled);
+  if (revOn && Math.abs(ctrl.currentDecay - fxObj.rev.decay) > 0.15) {
+    ctrl.currentDecay = fxObj.rev.decay;
+    ctrl.rev.buffer = createImpulseResponse(ctx, Math.max(0.6, fxObj.rev.decay), 2.0);
+  }
+  ctrl.revWet.gain.setTargetAtTime(revOn ? Math.min(0.85, fxObj.rev.wet * 0.8) : 0, now, smoothTime);
+  ctrl.revDry.gain.setTargetAtTime(revOn ? 0.9 : 1.0, now, smoothTime);
+
+  const dlyOn = Boolean(fxObj.dly && fxObj.dly.enabled);
+  ctrl.dly.delayTime.setTargetAtTime(Math.min(1.8, Math.max(0.02, fxObj.dly.time)), now, smoothTime);
+  ctrl.dlyFb.gain.setTargetAtTime(Math.min(0.75, Math.max(0, fxObj.dly.feedback)), now, smoothTime);
+  ctrl.dlyWet.gain.setTargetAtTime(dlyOn ? Math.min(0.75, fxObj.dly.wet * 0.8) : 0, now, smoothTime);
+
+  const maxOn = Boolean(fxObj.max && fxObj.max.enabled);
+  const maxGain = maxOn ? Math.max(0.5, Math.min(1.6, fxObj.max.gain)) : 1.0;
+  ctrl.limiter.threshold.setTargetAtTime(maxOn && typeof fxObj.max.ceiling === 'number' ? fxObj.max.ceiling : -2.0, now, smoothTime);
+  ctrl.outGain.gain.setTargetAtTime(Math.max(0, maxGain * extraGainMult), now, smoothTime);
+}
+
+function ensureAudioEngine() {
+  unlockAudioForGestureSync();
+  if (!audioCtx) return;
+  if (!masterEffectControls) {
+    masterEffectControls = buildEffectChain(audioCtx, audioCtx.destination);
+    masterInputNode = masterEffectControls.inputNode;
+  }
+  const activeIds = new Set(state.tracks.map((t) => t.id));
+  trackAudioRigs.forEach((rig, id) => {
+    if (!activeIds.has(id)) {
+      try { rig.inputNode.disconnect(); } catch (_) {}
+      try { rig.controls.dubLfo.stop(); } catch (_) {}
+      trackAudioRigs.delete(id);
+    }
+  });
+  state.tracks.forEach((trk) => {
+    if (!trackAudioRigs.has(trk.id)) {
+      const ctrl = buildEffectChain(audioCtx, masterInputNode);
+      trackAudioRigs.set(trk.id, { inputNode: ctrl.inputNode, controls: ctrl });
+    }
+  });
+  applyAllEffectsToLiveAudio(0.03);
+}
+
+// ==========================================
+// 録音トラック返し音（インプットモニター）制御
+// ==========================================
+function teardownInputMonitorGraph(stopStream = false) {
+  if (monitorGainNode && audioCtx) {
+    try {
+      monitorGainNode.gain.cancelScheduledValues(audioCtx.currentTime);
+      monitorGainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+    } catch (_) {}
+  }
+  if (monitorSourceNode) {
+    try { monitorSourceNode.disconnect(); } catch (_) {}
+    monitorSourceNode = null;
+  }
+  if (monitorHpFilter) {
+    try { monitorHpFilter.disconnect(); } catch (_) {}
+    monitorHpFilter = null;
+  }
+  if (monitorLpFilter) {
+    try { monitorLpFilter.disconnect(); } catch (_) {}
+    monitorLpFilter = null;
+  }
+  if (monitorNotchFilter) {
+    try { monitorNotchFilter.disconnect(); } catch (_) {}
+    monitorNotchFilter = null;
+  }
+  if (monitorGainNode) {
+    try { monitorGainNode.disconnect(); } catch (_) {}
+    monitorGainNode = null;
+  }
+  if (monitorPanNode) {
+    try { monitorPanNode.disconnect(); } catch (_) {}
+    monitorPanNode = null;
+  }
+  monitorConnectedTrackId = null;
+
+  if (stopStream && monitorStream) {
+    try { monitorStream.getTracks().forEach((tr) => tr.stop()); } catch (_) {}
+    monitorStream = null;
+  }
+}
+
+function updateInputMonitorRoutingAndGain(smoothTime = 0.025) {
+  if (!audioCtx || !monitorGainNode || !monitorPanNode) return;
+  const now = audioCtx.currentTime;
+  const targetTrack = state.tracks.find((t) => t.id === state.recArmedTrackId) || state.tracks[0];
+
+  if (!state.inputMonitorEnabled || !targetTrack || isOperationLocked) {
+    monitorGainNode.gain.setTargetAtTime(0, now, smoothTime);
+    return;
+  }
+
+  // 録音対象トラックが変わった場合は接続先FXリグを切り替え
+  if (monitorConnectedTrackId !== targetTrack.id) {
+    ensureAudioEngine();
+    const rig = trackAudioRigs.get(targetTrack.id);
+    const destNode = rig ? rig.inputNode : masterInputNode;
+    try { monitorPanNode.disconnect(); } catch (_) {}
+    if (destNode) {
+      monitorPanNode.connect(destNode);
+      monitorConnectedTrackId = targetTrack.id;
+    }
+  }
+
+  // ハウリング抑制フィルターのON/OFF反映
+  if (monitorHpFilter && monitorLpFilter && monitorNotchFilter) {
+    if (state.monitorAntiFeedback) {
+      monitorHpFilter.frequency.setTargetAtTime(115, now, smoothTime);
+      monitorLpFilter.frequency.setTargetAtTime(7400, now, smoothTime);
+      monitorNotchFilter.gain.setTargetAtTime(-4.5, now, smoothTime);
+    } else {
+      monitorHpFilter.frequency.setTargetAtTime(20, now, smoothTime);
+      monitorLpFilter.frequency.setTargetAtTime(20000, now, smoothTime);
+      monitorNotchFilter.gain.setTargetAtTime(0, now, smoothTime);
+    }
+  }
+
+  // ミュート・ソロ状態の尊重（消音トラックからのループ防止）
+  const anySolo = state.tracks.some((t) => t.solo);
+  const audible = !targetTrack.muted && (!anySolo || targetTrack.solo);
+  const effectiveGain = audible
+    ? Math.max(0, Math.min(1.2, state.monitorVolume)) * Math.max(0, Math.min(1.2, targetTrack.volume))
+    : 0;
+
+  monitorGainNode.gain.setTargetAtTime(effectiveGain, now, smoothTime);
+  monitorPanNode.pan.setTargetAtTime(Math.max(-1, Math.min(1, targetTrack.pan || 0)), now, smoothTime);
+}
+
+async function startInputMonitorWithStream(existingStream = null) {
+  await resumeAudioContextAsync();
+  ensureAudioEngine();
+  if (!audioCtx) return false;
+
+  const targetTrack = state.tracks.find((t) => t.id === state.recArmedTrackId) || state.tracks[0];
+  if (!targetTrack) return false;
+
+  try {
+    teardownInputMonitorGraph(false);
+
+    if (existingStream && existingStream.active) {
+      monitorStream = existingStream;
+    } else if (!monitorStream || !monitorStream.active) {
+      monitorStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          deviceId: state.selectedMicId ? { exact: state.selectedMicId } : undefined,
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        }
+      });
+    }
+
+    const rig = trackAudioRigs.get(targetTrack.id);
+    const destNode = rig ? rig.inputNode : masterInputNode;
+
+    monitorSourceNode = audioCtx.createMediaStreamSource(monitorStream);
+
+    // ハウリング発振しやすい超低域・超高域・中域ピークを緩和する保護チェーン
+    monitorHpFilter = audioCtx.createBiquadFilter();
+    monitorHpFilter.type = 'highpass';
+    monitorHpFilter.frequency.value = state.monitorAntiFeedback ? 115 : 20;
+
+    monitorNotchFilter = audioCtx.createBiquadFilter();
+    monitorNotchFilter.type = 'peaking';
+    monitorNotchFilter.frequency.value = 3200;
+    monitorNotchFilter.Q.value = 2.2;
+    monitorNotchFilter.gain.value = state.monitorAntiFeedback ? -4.5 : 0;
+
+    monitorLpFilter = audioCtx.createBiquadFilter();
+    monitorLpFilter.type = 'lowpass';
+    monitorLpFilter.frequency.value = state.monitorAntiFeedback ? 7400 : 20000;
+
+    monitorGainNode = audioCtx.createGain();
+    monitorGainNode.gain.value = 0;
+
+    monitorPanNode = audioCtx.createStereoPanner();
+    monitorPanNode.pan.value = Math.max(-1, Math.min(1, targetTrack.pan || 0));
+
+    monitorSourceNode.connect(monitorHpFilter);
+    monitorHpFilter.connect(monitorNotchFilter);
+    monitorNotchFilter.connect(monitorLpFilter);
+    monitorLpFilter.connect(monitorGainNode);
+    monitorGainNode.connect(monitorPanNode);
+    monitorPanNode.connect(destNode);
+    monitorConnectedTrackId = targetTrack.id;
+
+    updateInputMonitorRoutingAndGain(0.02);
+    return true;
+  } catch (err) {
+    console.warn('モニター起動エラー:', err);
+    teardownInputMonitorGraph(true);
+    return false;
+  }
+}
+
+async function setInputMonitorEnabled(enabled, showWarningToast = true) {
+  const nextState = Boolean(enabled);
+  if (!nextState) {
+    state.inputMonitorEnabled = false;
+    teardownInputMonitorGraph(!state.isRecording);
+    syncMonitorButtonsUI();
+    return;
+  }
+
+  state.inputMonitorEnabled = true;
+  syncMonitorButtonsUI();
+  const ok = await startInputMonitorWithStream(null);
+  if (!ok) {
+    state.inputMonitorEnabled = false;
+    syncMonitorButtonsUI();
+    showToast('マイク入力を取得できないためモニターをONにできませんでした');
+    return;
+  }
+
+  if (showWarningToast) {
+    showToast('🎧 返し音 ON（ハウリング防止のためヘッドホン推奨）');
+  }
+}
+
+function syncMonitorButtonsUI() {
+  const topBtn = document.getElementById('btn-monitor');
+  if (topBtn) {
+    topBtn.textContent = state.inputMonitorEnabled ? '🎧 返し音: ON' : '🎧 返し音: OFF';
+    setBtnState(topBtn, 'active-cyan', state.inputMonitorEnabled);
+  }
+  const modalBtn = document.getElementById('btn-modal-monitor-toggle');
+  if (modalBtn) {
+    modalBtn.textContent = state.inputMonitorEnabled ? 'ON' : 'OFF';
+    setBtnState(modalBtn, 'active-cyan', state.inputMonitorEnabled);
+  }
+  const antiFbBtn = document.getElementById('btn-monitor-anti-fb');
+  if (antiFbBtn) {
+    antiFbBtn.textContent = state.monitorAntiFeedback ? 'ON' : 'OFF';
+    setBtnState(antiFbBtn, 'active-lime', state.monitorAntiFeedback);
+  }
+  const monSlider = document.getElementById('monitor-vol-slider');
+  const monVal = document.getElementById('monitor-vol-val');
+  if (monSlider) monSlider.value = state.monitorVolume;
+  if (monVal) monVal.textContent = `${Math.round(state.monitorVolume * 100)}%`;
+}
+
+function applyAllEffectsToLiveAudio(smoothTime = 0.045, currentSec = state.playheadSec) {
+  if (!audioCtx) return;
+  if (masterEffectControls) {
+    applyFxSetToControls(audioCtx, masterEffectControls, state.masterFx, state.masterMixVolume, smoothTime);
+  }
+  const anySolo = state.tracks.some((t) => t.solo);
+  const now = audioCtx.currentTime;
+  state.tracks.forEach((trk) => {
+    const rig = trackAudioRigs.get(trk.id);
+    if (rig) applyFxSetToControls(audioCtx, rig.controls, trk.fx, 1.0, smoothTime);
+  });
+  activeSourceNodes.forEach((entry) => {
+    if (!entry || !entry.track) return;
+    const audible = !entry.track.muted && (!anySolo || entry.track.solo);
+    const autoVal = getAutomationAtTime(entry.track, currentSec);
+    if (entry.trkGain) {
+      const targetVol = audible ? Math.max(0, Math.min(1.5, autoVal.vol)) : 0;
+      entry.trkGain.gain.setTargetAtTime(targetVol, now, smoothTime);
+    }
+    if (entry.trkPan) {
+      entry.trkPan.pan.setTargetAtTime(Math.max(-1, Math.min(1, autoVal.pan)), now, smoothTime);
+    }
+  });
+  updateInputMonitorRoutingAndGain(smoothTime);
+}
+
+function getEffectiveBuffer(ctx, audioBuffer, forceMono) {
+  if (!forceMono || audioBuffer.numberOfChannels === 1) return audioBuffer;
+  const monoBuf = ctx.createBuffer(1, audioBuffer.length, audioBuffer.sampleRate);
+  const dst = monoBuf.getChannelData(0);
+  const chCount = audioBuffer.numberOfChannels;
+  for (let c = 0; c < chCount; c++) {
+    const src = audioBuffer.getChannelData(c);
+    for (let i = 0; i < audioBuffer.length; i++) dst[i] += src[i] / chCount;
+  }
+  return monoBuf;
+}
+
+function getEffectivePlaybackRate(clip) {
+  return Math.max(0.25, Math.min(4.0, Math.pow(2, (clip.pitchSemitone || 0) / 12)));
+}
+
+function playClickSound(isDownbeat) {
+  if (!audioCtx || !state.clickEnabled) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = isDownbeat ? 1100 : 780;
+  const t = audioCtx.currentTime;
+  gain.gain.setValueAtTime(0.14, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(t);
+  osc.stop(t + 0.045);
+}
+
+function stopAllSources() {
+  activeSourceNodes.forEach((entry) => {
+    const node = entry && entry.src ? entry.src : entry;
+    try { node.stop(); } catch (_) {}
+    try { node.disconnect(); } catch (_) {}
+    if (entry && entry.trkGain) try { entry.trkGain.disconnect(); } catch (_) {}
+    if (entry && entry.trkPan) try { entry.trkPan.disconnect(); } catch (_) {}
+  });
+  activeSourceNodes = [];
+}
+
+function startPlayback(fromSec = state.playheadSec) {
+  if (isOperationLocked) return;
+  unlockAudioForGestureSync();
+  ensureAudioEngine();
+  if (!audioCtx) return;
+  stopAllSources();
+
+  const anySolo = state.tracks.some((t) => t.solo);
+  const startTime = audioCtx.currentTime + 0.02;
+  playStartCtxTime = startTime;
+  playStartOffsetSec = fromSec;
+  lastClickBeatIndex = -1;
+
+  state.tracks.forEach((track) => {
+    const audible = !track.muted && (!anySolo || track.solo);
+    const rig = trackAudioRigs.get(track.id);
+    const destNode = rig ? rig.inputNode : masterInputNode;
+    const trkGain = audioCtx.createGain();
+    const trkPan = audioCtx.createStereoPanner();
+    const autoVal = getAutomationAtTime(track, fromSec);
+
+    trkGain.gain.value = audible ? Math.max(0, Math.min(1.5, autoVal.vol)) : 0;
+    trkPan.pan.value = Math.max(-1, Math.min(1, autoVal.pan));
+    trkGain.connect(trkPan);
+    trkPan.connect(destNode);
+
+    track.clips.forEach((clip) => {
+      if (!clip.audioBuffer) return;
+      const clipStart = clip.startSec;
+      const clipEnd = clip.startSec + clip.durationSec;
+      if (clipEnd <= fromSec) return;
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = getEffectiveBuffer(audioCtx, clip.audioBuffer, track.isMono);
+      src.playbackRate.value = getEffectivePlaybackRate(clip);
+
+      const offsetWithinClip = Math.max(0, fromSec - clipStart);
+      const bufferOffset = clip.offsetSec + offsetWithinClip;
+      const whenToPlay = startTime + Math.max(0, clipStart - fromSec);
+      const playDuration = Math.min(clip.durationSec - offsetWithinClip, clipEnd - Math.max(fromSec, clipStart));
+
+      if (playDuration > 0.01) {
+        src.connect(trkGain);
+        src.start(whenToPlay, Math.max(0, bufferOffset), playDuration);
+        activeSourceNodes.push({ src, clip, track, trkGain, trkPan });
+      }
+    });
+  });
+
+  state.isPlaying = true;
+  updateTransportButtons();
+  requestAnimationFrame(renderLoop);
+}
+
+function stopPlayback() {
+  stopAllSources();
+  state.isPlaying = false;
+  updateTransportButtons();
+}
+
+// 録音 & 入出力デバイス取得処理
+function releaseRecordingBuffers() {
+  recChunks = [];
+  mediaRecorder = null;
+  recTargetTrackId = null;
+}
+
+async function refreshAudioDevices() {
+  if (isOperationLocked) return;
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+      showToast('このブラウザは入出力一覧に未対応です');
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((tr) => tr.stop());
+    } catch (_) {}
+
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const inputs = devices.filter((d) => d.kind === 'audioinput');
+    const outputs = devices.filter((d) => d.kind === 'audiooutput');
+
+    const inSel = document.getElementById('mic-device-select');
+    inSel.innerHTML = '';
+    if (inputs.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = '既定の入力デバイス';
+      inSel.appendChild(opt);
+    } else {
+      inputs.forEach((dev, idx) => {
+        const opt = document.createElement('option');
+        opt.value = dev.deviceId;
+        opt.textContent = dev.label || `入力デバイス ${idx + 1}`;
+        if (dev.deviceId === state.selectedMicId) opt.selected = true;
+        inSel.appendChild(opt);
+      });
+    }
+
+    const outSel = document.getElementById('output-device-select');
+    const noteEl = document.getElementById('output-device-note');
+    outSel.innerHTML = '';
+    const canSwitchSink = typeof AudioContext !== 'undefined' && typeof AudioContext.prototype.setSinkId === 'function';
+
+    if (outputs.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = '既定の出力デバイス（端末設定に従う）';
+      outSel.appendChild(opt);
+    } else {
+      outputs.forEach((dev, idx) => {
+        const opt = document.createElement('option');
+        opt.value = dev.deviceId;
+        opt.textContent = dev.label || `出力デバイス ${idx + 1}`;
+        if (dev.deviceId === state.selectedOutputId) opt.selected = true;
+        outSel.appendChild(opt);
+      });
+    }
+
+    if (!canSwitchSink) {
+      noteEl.textContent = '※このブラウザ（iOS等）では出力先はOS側の設定に従います。';
+    } else {
+      noteEl.textContent = outputs.length > 1 ? `※${outputs.length}件の出力デバイスを検出しました。` : '';
+    }
+  } catch (_) {
+    showToast('入出力機器の取得に失敗しました');
+  }
+}
+
+function finalizeRecordingAndApply(resetPlayheadToZeroAfter = false) {
+  pendingStopAfterRecordingFinalize = Boolean(resetPlayheadToZeroAfter);
+  if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+    state.isRecording = false;
+    isFinalizingRecording = false;
+    stopPlayback();
+    releaseRecordingBuffers();
+    setOperationLock(false);
+    if (pendingStopAfterRecordingFinalize) {
+      pendingStopAfterRecordingFinalize = false;
+      setPlayhead(0, true);
+    }
+    return;
+  }
+
+  isFinalizingRecording = true;
+  state.isRecording = false;
+  updateTransportButtons();
+  setOperationLock(true, '録音データを反映中...', 'トラックへ取り込んでいます。');
+
+  try {
+    mediaRecorder.stop();
+  } catch (_) {
+    releaseRecordingBuffers();
+    isFinalizingRecording = false;
+    setOperationLock(false);
+  }
+}
+
+async function toggleRecording() {
+  if (isOperationLocked || isFinalizingRecording) return;
+  if (state.isRecording) {
+    finalizeRecordingAndApply(false);
+    return;
+  }
+
+  const targetTrack = state.tracks.find((t) => t.id === state.recArmedTrackId) || state.tracks[0];
+  if (!targetTrack) return;
+  state.recArmedTrackId = targetTrack.id;
+
+  try {
+    releaseRecordingBuffers();
+    await resumeAudioContextAsync();
+    ensureAudioEngine();
+
+    let stream = null;
+    if (state.inputMonitorEnabled && monitorStream && monitorStream.active) {
+      stream = monitorStream;
+    } else {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          deviceId: state.selectedMicId ? { exact: state.selectedMicId } : undefined,
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        }
+      });
+      if (state.inputMonitorEnabled) {
+        await startInputMonitorWithStream(stream);
+      }
+    }
+
+    recChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    recTargetTrackId = targetTrack.id;
+    recStartTimeSec = state.playheadSec;
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) recChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = async () => {
+      // モニターがOFFならストリームを完全停止、ONならモニター継続
+      if (!state.inputMonitorEnabled) {
+        teardownInputMonitorGraph(true);
+        try { stream.getTracks().forEach((tr) => tr.stop()); } catch (_) {}
+      }
+      stopAllSources();
+      state.isPlaying = false;
+      updateTransportButtons();
+
+      const recordedTrkId = recTargetTrackId;
+      const recordedStartSec = recStartTimeSec;
+      const mimeType = (mediaRecorder && mediaRecorder.mimeType) || 'audio/webm';
+
+      try {
+        const blob = new Blob(recChunks, { type: mimeType });
+        recChunks = [];
+        const arrBuf = await blob.arrayBuffer();
+        const decoded = await decodeArrayBufferToAudioBuffer(audioCtx, arrBuf);
+        const trk = state.tracks.find((t) => t.id === recordedTrkId) || state.tracks[0];
+
+        if (trk && decoded) {
+          captureUndoSnapshot('録音反映');
+          const clip = {
+            id: 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: `録音_${trk.name}`,
+            audioBuffer: decoded,
+            wavePeaks: null,
+            startSec: recordedStartSec,
+            offsetSec: 0,
+            durationSec: decoded.duration,
+            pitchSemitone: 0
+          };
+          trk.clips.push(clip);
+          state.selectedClipId = clip.id;
+          state.selectedTrackId = trk.id;
+          adjustBarsToFitEndSec(clip.startSec + clip.durationSec);
+          renderTracks(true);
+          showToast(`「${trk.name}」へ録音を反映しました`);
+        }
+      } catch (_) {
+        showToast('録音データの反映に失敗しました');
+      } finally {
+        releaseRecordingBuffers();
+        isFinalizingRecording = false;
+        setOperationLock(false);
+        updateInputMonitorRoutingAndGain(0.02);
+        if (pendingStopAfterRecordingFinalize) {
+          pendingStopAfterRecordingFinalize = false;
+          setPlayhead(0, true);
+        }
+      }
+    };
+
+    mediaRecorder.start();
+    state.isRecording = true;
+    startPlayback(state.playheadSec);
+    showToast(`「${targetTrack.name}」に録音開始${state.inputMonitorEnabled ? '（返し音ON）' : ''}`);
+  } catch (_) {
+    releaseRecordingBuffers();
+    state.isRecording = false;
+    isFinalizingRecording = false;
+    setOperationLock(false);
+    showToast('マイクまたは録音の許可を確認してください');
+  }
+}
+
+// グリッド・アレンジメント処理
+function getTotalSeconds() {
+  return state.bars * getSecondsPerBar();
+}
+
+function getGridStepSeconds() {
+  return getSecondsPerBar() / Math.max(1, state.gridDivision);
+}
+
+function nudgePlayhead(direction) {
+  if (isOperationLocked) return;
+  unlockAudioForGestureSync();
+  const step = state.snapEnabled ? getGridStepSeconds() : (60 / Math.max(40, state.bpm));
+  const targetSec = Math.max(0, Math.min(getTotalSeconds(), state.playheadSec + direction * step));
+  setPlayhead(targetSec, true);
+  if (state.isPlaying) startPlayback(targetSec);
+}
+
+function applySnap(sec) {
+  const clamped = Math.max(0, Math.min(getTotalSeconds(), sec));
+  if (!state.snapEnabled) return clamped;
+  const step = getGridStepSeconds();
+  return Math.round(clamped / step) * step;
+}
+
+function formatBeatPosition(sec) {
+  const secPerBeat = 60 / Math.max(40, state.bpm);
+  const totalBeats = sec / secPerBeat;
+  const bar = Math.floor(totalBeats / state.beatsPerBar) + 1;
+  const beat = Math.floor(totalBeats % state.beatsPerBar) + 1;
+  const sub = Math.floor((totalBeats - Math.floor(totalBeats)) * 100);
+  return `${String(bar).padStart(3, '0')}.${beat}.${String(sub).padStart(2, '0')}`;
+}
+
+function addTrack(name = null, isMono = false) {
+  if (isOperationLocked) return null;
+  if (state.tracks.length >= RECOMMENDED_MAX_TRACKS) {
+    showToast(`推奨上限(${RECOMMENDED_MAX_TRACKS} トラック)に達しています`);
+    return null;
+  }
+  captureUndoSnapshot('トラック追加');
+  const trk = createDefaultTrack(name, isMono);
+  state.tracks.push(trk);
+  state.selectedTrackId = trk.id;
+  if (!state.recArmedTrackId) state.recArmedTrackId = trk.id;
+  if (audioCtx) ensureAudioEngine();
+  syncInspectorUI(true);
+  renderTracks(true);
+  return trk;
+}
+
+function deleteTrackById(trackId) {
+  if (isOperationLocked || state.tracks.length <= 1) {
+    if (state.tracks.length <= 1) showToast('最低1つのトラックは必要です');
+    return;
+  }
+  const idx = state.tracks.findIndex((t) => t.id === trackId);
+  if (idx === -1) return;
+  captureUndoSnapshot('トラック削除');
+  const removed = state.tracks[idx];
+  removed.clips.forEach((c) => {
+    if (c.id === state.selectedClipId) state.selectedClipId = null;
+  });
+  const rig = trackAudioRigs.get(removed.id);
+  if (rig) {
+    try { rig.inputNode.disconnect(); } catch (_) {}
+    try { rig.controls.dubLfo.stop(); } catch (_) {}
+    trackAudioRigs.delete(removed.id);
+  }
+  state.tracks.splice(idx, 1);
+  if (state.selectedTrackId === removed.id) state.selectedTrackId = state.tracks[Math.max(0, idx - 1)].id;
+  if (state.recArmedTrackId === removed.id) state.recArmedTrackId = state.tracks[0].id;
+  updateInputMonitorRoutingAndGain(0.02);
+  syncInspectorUI(true);
+  renderTracks(true);
+  showToast(`「${removed.name}」を削除しました`);
+}
+
+function duplicateTrack(sourceTrackId) {
+  if (isOperationLocked) return;
+  const src = state.tracks.find((t) => t.id === sourceTrackId);
+  if (!src || state.tracks.length >= RECOMMENDED_MAX_TRACKS) return;
+  captureUndoSnapshot('トラック複製');
+  const idx = state.tracks.findIndex((t) => t.id === sourceTrackId);
+  const copyTrk = {
+    id: 'trk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+    name: `${src.name} (Copy)`,
+    isMono: src.isMono,
+    muted: src.muted,
+    solo: false,
+    volume: src.volume,
+    pan: src.pan,
+    activePreset: src.activePreset || 'FLAT',
+    fx: mergeFxWithDefaults(src.fx),
+    autoRead: src.autoRead,
+    autoWrite: src.autoWrite,
+    automation: (src.automation || []).map((pt) => ({ ...pt })),
+    clips: (src.clips || []).map((c) => ({
+      id: 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      name: c.name,
+      audioBuffer: c.audioBuffer,
+      wavePeaks: c.wavePeaks || null,
+      startSec: c.startSec,
+      offsetSec: c.offsetSec,
+      durationSec: c.durationSec,
+      pitchSemitone: c.pitchSemitone || 0
+    }))
+  };
+  state.tracks.splice(idx + 1, 0, copyTrk);
+  state.selectedTrackId = copyTrk.id;
+  state.recArmedTrackId = copyTrk.id;
+  if (audioCtx) ensureAudioEngine();
+  updateInputMonitorRoutingAndGain(0.02);
+  syncInspectorUI(true);
+  renderTracks(true);
+  showToast(`「${src.name}」をコピーしました`);
+}
+
+function decodeArrayBufferToAudioBuffer(ctx, arrBuf) {
+  return new Promise((resolve, reject) => {
+    const copyBuf = arrBuf.slice(0);
+    let settled = false;
+    const doneResolve = (buf) => {
+      if (!settled && buf && buf.duration > 0) {
+        settled = true;
+        resolve(buf);
+      }
+    };
+    const doneReject = (err) => {
+      if (!settled) {
+        settled = true;
+        reject(err || new Error('decodeAudioData failed'));
+      }
+    };
+    try {
+      const p = ctx.decodeAudioData(copyBuf, doneResolve, doneReject);
+      if (p && typeof p.then === 'function') p.then(doneResolve).catch(doneReject);
+    } catch (err) {
+      doneReject(err);
+    }
+  });
+}
+
+async function handleAudioFilesSelected(fileList) {
+  if (isOperationLocked || !fileList || fileList.length === 0) return;
+  const files = Array.from(fileList);
+  const ctx = await resumeAudioContextAsync();
+  if (!ctx) return;
+
+  captureUndoSnapshot('音声ファイル読込');
+  let loadedCount = 0;
+
+  for (const file of files) {
+    try {
+      const arrBuf = await file.arrayBuffer();
+      const decoded = await decodeArrayBufferToAudioBuffer(ctx, arrBuf);
+      const detectedMono = decoded.numberOfChannels === 1;
+      const cleanName = file.name.replace(/\.[^/.]+$/, '') || 'AudioClip';
+
+      const onlyEmptyDefaultTrack =
+        state.tracks.length === 1 &&
+        state.tracks[0].clips.length === 0 &&
+        state.tracks[0].name === 'トラック 1';
+
+      let trk;
+      if (onlyEmptyDefaultTrack) {
+        trk = state.tracks[0];
+        trk.name = cleanName;
+        trk.isMono = detectedMono;
+      } else {
+        if (state.tracks.length >= RECOMMENDED_MAX_TRACKS) break;
+        trk = createDefaultTrack(cleanName, detectedMono);
+        state.tracks.push(trk);
+      }
+
+      const clip = {
+        id: 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: cleanName,
+        audioBuffer: decoded,
+        wavePeaks: null,
+        startSec: 0,
+        offsetSec: 0,
+        durationSec: decoded.duration,
+        pitchSemitone: 0
+      };
+      trk.clips.push(clip);
+      state.selectedClipId = clip.id;
+      state.selectedTrackId = trk.id;
+      state.recArmedTrackId = trk.id;
+      state.mixerViewMode = 'track';
+      adjustBarsToFitEndSec(clip.startSec + clip.durationSec);
+      loadedCount++;
+    } catch (_) {
+      showToast(`「${file.name}」を読み込めませんでした`);
+    }
+  }
+
+  if (loadedCount === 0 && undoStack.length > 0) {
+    undoStack.pop();
+    updateUndoButtonState();
+    return;
+  }
+
+  ensureAudioEngine();
+  updateInputMonitorRoutingAndGain(0.02);
+  setPlayhead(0, false);
+  const scroller = document.getElementById('arranger-scroll');
+  if (scroller) scroller.scrollLeft = 0;
+  syncInspectorUI(true);
+  renderTracks(true);
+  updateUndoButtonState();
+  showToast(`${loadedCount}個の音声ファイルを読み込みました`);
+}
+
+function cutSelectedClip() {
+  if (isOperationLocked) return;
+  const targetTrack = getSelectedTrack();
+  if (!targetTrack || !targetTrack.clips || targetTrack.clips.length === 0) return;
+  const cutSec = state.playheadSec;
+  const targetIdx = targetTrack.clips.findIndex(
+    (c) => cutSec > c.startSec + 0.02 && cutSec < c.startSec + c.durationSec - 0.02
+  );
+  if (targetIdx === -1) {
+    showToast('カーソル位置に分割できるクリップがありません');
+    return;
+  }
+  captureUndoSnapshot('クリップ分割');
+  const clip = targetTrack.clips[targetIdx];
+  const firstDuration = cutSec - clip.startSec;
+  const secondDuration = clip.durationSec - firstDuration;
+  const rightClip = {
+    id: 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    name: clip.name + '_2',
+    audioBuffer: clip.audioBuffer,
+    wavePeaks: null,
+    startSec: cutSec,
+    offsetSec: clip.offsetSec + firstDuration,
+    durationSec: secondDuration,
+    pitchSemitone: clip.pitchSemitone || 0
+  };
+  clip.durationSec = firstDuration;
+  clip.wavePeaks = null;
+  targetTrack.clips.splice(targetIdx + 1, 0, rightClip);
+  state.selectedClipId = rightClip.id;
+  renderTracks(true);
+  showToast(`${formatBeatPosition(cutSec)} で分割しました`);
+}
+
+function findSelectedClipInfo() {
+  for (let ti = 0; ti < state.tracks.length; ti++) {
+    const trk = state.tracks[ti];
+    const ci = trk.clips.findIndex((c) => c.id === state.selectedClipId);
+    if (ci !== -1) return { track: trk, clip: trk.clips[ci], index: ci };
+  }
+  return null;
+}
+
+function copySelectedClip() {
+  if (isOperationLocked) return;
+  const info = findSelectedClipInfo();
+  if (!info) return;
+  const { clip } = info;
+  state.clipboardClip = {
+    name: clip.name,
+    audioBuffer: clip.audioBuffer,
+    wavePeaks: clip.wavePeaks || null,
+    offsetSec: clip.offsetSec,
+    durationSec: clip.durationSec,
+    pitchSemitone: clip.pitchSemitone || 0
+  };
+  showToast('クリップをコピーしました');
+}
+
+function pasteClipboardClip() {
+  if (isOperationLocked || !state.clipboardClip) return;
+  const targetTrack = getSelectedTrack() || state.tracks[0];
+  if (!targetTrack) return;
+  captureUndoSnapshot('クリップ貼付');
+  const pasteStart = applySnap(state.playheadSec);
+  const newClip = {
+    id: 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    name: state.clipboardClip.name,
+    audioBuffer: state.clipboardClip.audioBuffer,
+    wavePeaks: state.clipboardClip.wavePeaks || null,
+    startSec: pasteStart,
+    offsetSec: state.clipboardClip.offsetSec,
+    durationSec: state.clipboardClip.durationSec,
+    pitchSemitone: state.clipboardClip.pitchSemitone || 0
+  };
+  targetTrack.clips.push(newClip);
+  state.selectedClipId = newClip.id;
+  state.selectedTrackId = targetTrack.id;
+  adjustBarsToFitEndSec(newClip.startSec + newClip.durationSec);
+  renderTracks(true);
+  showToast('クリップを貼り付けました');
+}
+
+function deleteSelectedClip() {
+  if (isOperationLocked) return;
+  const info = findSelectedClipInfo();
+  if (!info) return;
+  captureUndoSnapshot('クリップ削除');
+  info.track.clips.splice(info.index, 1);
+  state.selectedClipId = null;
+  renderTracks(true);
+  showToast('クリップを削除しました');
+}
+
+// グリッド背景 SVG & 波形キャッシュ描画
+function buildBarGridDataUrl(barPx, division) {
+  const safeBarW = Math.max(24, barPx);
+  const safeDiv = Math.max(1, division);
+  const w = safeBarW.toFixed(3);
+  const h = 86;
+  const lines = [];
+  for (let i = 1; i < safeDiv; i++) {
+    const x = ((safeBarW * i) / safeDiv).toFixed(3);
+    const isBeat = (safeDiv % 4 === 0) && (i % (safeDiv / 4) === 0);
+    lines.push(`<line x1="${x}" y1="0" x2="${x}" y2="${h}" stroke="${isBeat ? 'rgba(148,163,184,0.34)' : 'rgba(148,163,184,0.16)'}" stroke-width="${isBeat ? '1' : '0.75'}"/>`);
+  }
+  lines.push(`<line x1="0.75" y1="0" x2="0.75" y2="${h}" stroke="rgba(0,240,255,0.58)" stroke-width="1.5"/>`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${lines.join('')}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+function getClipHighResPeaks(clip, bucketCount) {
+  if (!clip.audioBuffer || bucketCount <= 0) return null;
+  if (clip.wavePeaks && clip.wavePeaks.bucketCount === bucketCount) {
+    return clip.wavePeaks;
+  }
+  const buf = clip.audioBuffer;
+  const sampleRate = buf.sampleRate || 44100;
+  const chCount = buf.numberOfChannels || 1;
+  const channels = [];
+  for (let c = 0; c < chCount; c++) channels.push(buf.getChannelData(c));
+  const totalBufLen = channels[0].length;
+  const startSample = Math.max(0, Math.min(totalBufLen, Math.floor((clip.offsetSec || 0) * sampleRate)));
+  const endSample = Math.max(startSample, Math.min(totalBufLen, Math.floor(((clip.offsetSec || 0) + (clip.durationSec || 0)) * sampleRate)));
+  const spanSamples = Math.max(1, endSample - startSample);
+
+  const mins = new Float32Array(bucketCount);
+  const maxs = new Float32Array(bucketCount);
+  const rms = new Float32Array(bucketCount);
+
+  for (let b = 0; b < bucketCount; b++) {
+    const s0 = startSample + Math.floor((b / bucketCount) * spanSamples);
+    const s1 = Math.max(s0 + 1, startSample + Math.floor(((b + 1) / bucketCount) * spanSamples));
+    let minVal = 0;
+    let maxVal = 0;
+    let sumSq = 0;
+    let count = 0;
+    const step = Math.max(1, Math.floor((s1 - s0) / 96));
+    for (let i = s0; i < s1 && i < totalBufLen; i += step) {
+      let v = channels[0][i];
+      if (chCount > 1 && Math.abs(channels[1][i]) > Math.abs(v)) v = channels[1][i];
+      if (v < minVal) minVal = v;
+      if (v > maxVal) maxVal = v;
+      sumSq += v * v;
+      count++;
+    }
+    mins[b] = minVal;
+    maxs[b] = maxVal;
+    rms[b] = count > 0 ? Math.sqrt(sumSq / count) : 0;
+  }
+  clip.wavePeaks = { bucketCount, mins, maxs, rms };
+  return clip.wavePeaks;
+}
+
+function renderClipHighResWaveform(waveWrap, clip, isSelected) {
+  const totalWidthPx = Math.max(24, Math.round(clip.durationSec * PX_PER_SEC));
+  const drawH = Math.max(28, (waveWrap.parentElement ? waveWrap.parentElement.clientHeight - 16 : 54));
+  const renderKey = `${totalWidthPx}x${drawH}:${isSelected ? 1 : 0}`;
+  if (waveWrap.dataset.waveKey === renderKey && waveWrap.childElementCount > 0) {
+    return;
+  }
+  waveWrap.dataset.waveKey = renderKey;
+  waveWrap.innerHTML = '';
+  if (!clip.audioBuffer) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const peaks = getClipHighResPeaks(clip, totalWidthPx);
+  if (!peaks) return;
+
+  const { mins, maxs, rms } = peaks;
+  const midY = drawH * 0.5;
+  const halfH = drawH * 0.47;
+
+  const outerFill = isSelected ? 'rgba(168, 255, 0, 0.34)' : 'rgba(0, 240, 255, 0.30)';
+  const outerStroke = isSelected ? 'rgba(190, 255, 50, 0.96)' : 'rgba(0, 245, 255, 0.95)';
+  const innerRmsFill = isSelected ? 'rgba(215, 255, 110, 0.55)' : 'rgba(120, 250, 255, 0.50)';
+
+  for (let tileX = 0; tileX < totalWidthPx; tileX += WAVE_TILE_MAX_W) {
+    const tileW = Math.min(WAVE_TILE_MAX_W, totalWidthPx - tileX);
+    const canvas = document.createElement('canvas');
+    canvas.className = 'clip-wave-canvas';
+    canvas.style.left = tileX + 'px';
+    canvas.style.width = tileW + 'px';
+    canvas.width = Math.max(1, Math.floor(tileW * dpr));
+    canvas.height = Math.max(1, Math.floor(drawH * dpr));
+
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    ctx.beginPath();
+    for (let lx = 0; lx < tileW; lx++) {
+      const yTop = midY - Math.max(0.5, maxs[tileX + lx] * halfH);
+      if (lx === 0) ctx.moveTo(lx, yTop);
+      else ctx.lineTo(lx, yTop);
+    }
+    for (let lx = tileW - 1; lx >= 0; lx--) {
+      const yBot = midY - Math.min(-0.5, mins[tileX + lx] * halfH);
+      ctx.lineTo(lx, yBot);
+    }
+    ctx.closePath();
+    ctx.fillStyle = outerFill;
+    ctx.fill();
+    ctx.strokeStyle = outerStroke;
+    ctx.lineWidth = 1.0;
+    ctx.stroke();
+
+    ctx.beginPath();
+    for (let lx = 0; lx < tileW; lx++) {
+      const rH = Math.max(0.3, rms[tileX + lx] * halfH);
+      if (lx === 0) ctx.moveTo(lx, midY - rH);
+      else ctx.lineTo(lx, midY - rH);
+    }
+    for (let lx = tileW - 1; lx >= 0; lx--) {
+      const rH = Math.max(0.3, rms[tileX + lx] * halfH);
+      ctx.lineTo(lx, midY + rH);
+    }
+    ctx.closePath();
+    ctx.fillStyle = innerRmsFill;
+    ctx.fill();
+
+    waveWrap.appendChild(canvas);
+  }
+}
+
+// 全スライダー共通: 拡大目盛りポップアップ制御
+function formatSliderDisplayValue(val, cfg) {
+  if (cfg.kind === 'pan') {
+    if (val < -0.005) return `L ${Math.round(Math.abs(val) * 100)}%`;
+    if (val > 0.005) return `R ${Math.round(val * 100)}%`;
+    return 'CENTER';
+  }
+  if (cfg.kind === 'percent') return `${Math.round(val * 100)}%`;
+  return `${Number(val).toFixed(cfg.decimals ?? 2)}${cfg.unit || ''}`;
+}
+
+function showSliderZoomPopup(sliderEl, cfg) {
+  const pop = document.getElementById('slider-zoom-popup');
+  const titleEl = document.getElementById('slider-zoom-title');
+  const valEl = document.getElementById('slider-zoom-val');
+  const minEl = document.getElementById('slider-zoom-min');
+  const midEl = document.getElementById('slider-zoom-mid');
+  const maxEl = document.getElementById('slider-zoom-max');
+  const fillEl = document.getElementById('slider-zoom-fill');
+  const thumbEl = document.getElementById('slider-zoom-thumb');
+
+  const minV = parseFloat(sliderEl.min);
+  const maxV = parseFloat(sliderEl.max);
+  const curV = parseFloat(sliderEl.value);
+  const span = Math.max(0.00001, maxV - minV);
+  const ratio = Math.max(0, Math.min(1, (curV - minV) / span));
+  const pct = ratio * 100;
+
+  titleEl.textContent = cfg.title || 'SLIDER';
+  valEl.textContent = formatSliderDisplayValue(curV, cfg);
+
+  if (cfg.kind === 'pan') {
+    minEl.textContent = 'L100%';
+    midEl.textContent = 'C';
+    maxEl.textContent = 'R100%';
+    if (curV < 0) {
+      fillEl.style.left = `${pct}%`;
+      fillEl.style.width = `${(0.5 - ratio) * 100}%`;
+    } else {
+      fillEl.style.left = '50%';
+      fillEl.style.width = `${(ratio - 0.5) * 100}%`;
+    }
+  } else {
+    minEl.textContent = cfg.minLabel || formatSliderDisplayValue(minV, cfg);
+    midEl.textContent = cfg.midLabel || formatSliderDisplayValue(minV + span * 0.5, cfg);
+    maxEl.textContent = cfg.maxLabel || formatSliderDisplayValue(maxV, cfg);
+    if (minV < 0 && maxV > 0) {
+      const zeroPct = ((0 - minV) / span) * 100;
+      fillEl.style.left = `${curV < 0 ? pct : zeroPct}%`;
+      fillEl.style.width = `${Math.abs(pct - zeroPct)}%`;
+    } else {
+      fillEl.style.left = '0%';
+      fillEl.style.width = `${pct}%`;
+    }
+  }
+
+  thumbEl.style.left = `${pct}%`;
+  const rect = sliderEl.getBoundingClientRect();
+  const clampedCenterX = Math.max(115, Math.min((window.innerWidth || 390) - 115, rect.left + rect.width / 2));
+  pop.style.left = `${clampedCenterX}px`;
+  pop.style.top = `${Math.max(82, rect.top)}px`;
+  pop.classList.add('show');
+}
+
+function hideSliderZoomPopup() {
+  document.getElementById('slider-zoom-popup').classList.remove('show');
+}
+
+function attachUnifiedSliderZoom(sliderEl, cfg, onInputCallback) {
+  sliderEl.addEventListener('pointerdown', () => showSliderZoomPopup(sliderEl, cfg));
+  sliderEl.addEventListener('input', () => {
+    showSliderZoomPopup(sliderEl, cfg);
+    if (onInputCallback) onInputCallback(parseFloat(sliderEl.value));
+  });
+  sliderEl.addEventListener('pointerup', hideSliderZoomPopup);
+  sliderEl.addEventListener('pointercancel', hideSliderZoomPopup);
+}
+
+// トラックボタンの状態同期
+function syncTrackButtonStates(track, refs) {
+  if (!track || !refs) return;
+  if (refs.monoBtn) {
+    refs.monoBtn.className = `btn-xs ${track.isMono ? 'active-amber' : 'active-cyan'}`;
+    refs.monoBtn.textContent = track.isMono ? 'MONO' : 'ST';
+    flushButtonPaint(refs.monoBtn);
+  }
+  if (refs.recArmBtn) {
+    const isArmed = state.recArmedTrackId === track.id;
+    refs.recArmBtn.className = `btn-xs ${isArmed ? 'active-pink' : ''}`;
+    refs.recArmBtn.textContent = isArmed ? '●REC' : '○REC';
+    flushButtonPaint(refs.recArmBtn);
+  }
+  if (refs.muteBtn) {
+    refs.muteBtn.className = `btn-xs ${track.muted ? 'active-pink' : ''}`;
+    flushButtonPaint(refs.muteBtn);
+  }
+  if (refs.soloBtn) {
+    refs.soloBtn.className = `btn-xs ${track.solo ? 'active-lime' : ''}`;
+    flushButtonPaint(refs.soloBtn);
+  }
+  if (refs.autoRBtn) {
+    refs.autoRBtn.className = `btn-xs ${track.autoRead ? 'active-cyan' : ''}`;
+    flushButtonPaint(refs.autoRBtn);
+  }
+  if (refs.autoWBtn) {
+    refs.autoWBtn.className = `btn-xs ${track.autoWrite ? 'active-amber' : ''}`;
+    flushButtonPaint(refs.autoWBtn);
+  }
+  if (refs.volSlider && Math.abs(parseFloat(refs.volSlider.value) - track.volume) > 0.001) {
+    refs.volSlider.value = track.volume;
+  }
+  if (refs.panSlider && Math.abs(parseFloat(refs.panSlider.value) - track.pan) > 0.001) {
+    refs.panSlider.value = track.pan;
+  }
+}
+
+function refreshAllTrackButtonStates() {
+  const fixedHeaders = document.getElementById('fixed-track-headers');
+  if (!fixedHeaders) return;
+  state.tracks.forEach((track, idx) => {
+    const hCell = fixedHeaders.children[idx];
+    if (!hCell || !hCell._trackRefs) return;
+    const isSelectedRow = state.mixerViewMode === 'track' && state.selectedTrackId === track.id;
+    hCell.classList.toggle('selected-header', isSelectedRow);
+    syncTrackButtonStates(track, hCell._trackRefs);
+  });
+}
+
+function renderTracks(forceRebuildWaveforms = true) {
+  const fixedHeaders = document.getElementById('fixed-track-headers');
+  const lanesContainer = document.getElementById('lanes-container');
+  const arrangerScroll = document.getElementById('arranger-scroll');
+  if (!fixedHeaders || !lanesContainer) return;
+
+  const prevScrollTop = arrangerScroll ? arrangerScroll.scrollTop : 0;
+  const totalSec = getTotalSeconds();
+  const laneWidthPx = Math.max(520, Math.ceil(totalSec * PX_PER_SEC));
+  const barPx = Math.max(24, getSecondsPerBar() * PX_PER_SEC);
+  const laneHeightPx = window.innerHeight <= 440 ? 68 : 86;
+  const gridBgUrl = state.gridVisible ? buildBarGridDataUrl(barPx, state.gridDivision) : 'none';
+  const layoutSig = `${state.tracks.map((t) => t.id).join(',')}|${laneWidthPx}|${laneHeightPx}|${gridBgUrl}|${state.gridVisible}`;
+
+  if (!forceRebuildWaveforms && lanesContainer.dataset.layoutSig === layoutSig) {
+    refreshAllTrackButtonStates();
+    state.tracks.forEach((track, idx) => {
+      const lane = lanesContainer.children[idx];
+      if (!lane) return;
+      Array.from(lane.children).forEach((child) => {
+        if (!child.classList.contains('clip-box')) return;
+        const clip = track.clips.find((c) => c.id === child.dataset.clipId);
+        if (!clip) return;
+        const isSelectedClip = state.selectedClipId === clip.id;
+        child.classList.toggle('selected', isSelectedClip);
+        const wWrap = child.querySelector('.clip-wave-wrap');
+        if (wWrap) renderClipHighResWaveform(wWrap, clip, isSelectedClip);
+      });
+    });
+    updatePlayheadVisual(false);
+    return;
+  }
+
+  lanesContainer.dataset.layoutSig = layoutSig;
+  fixedHeaders.innerHTML = '';
+  lanesContainer.innerHTML = '';
+
+  state.tracks.forEach((track) => {
+    const isSelectedRow = state.mixerViewMode === 'track' && state.selectedTrackId === track.id;
+    const header = document.createElement('div');
+    header.className = `fixed-header-cell ${isSelectedRow ? 'selected-header' : ''}`;
+    header.style.height = laneHeightPx + 'px';
+    header.style.minHeight = laneHeightPx + 'px';
+
+    header.addEventListener('click', (e) => {
+      if (e.target.closest('button, input')) return;
+      selectTrackForInspector(track.id, true);
+    });
+
+    const topDiv = document.createElement('div');
+    topDiv.className = 'track-header-top';
+
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = 'track-name-input';
+    nameInput.value = track.name;
+    nameInput.addEventListener('focus', () => {
+      captureUndoSnapshot('トラック名変更');
+      selectTrackForInspector(track.id, true);
+    });
+    nameInput.addEventListener('change', (e) => {
+      track.name = e.target.value.trim() || 'Track';
+      syncInspectorUI(false);
+    });
+
+    const monoBtn = document.createElement('button');
+    monoBtn.type = 'button';
+    monoBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      captureUndoSnapshot('モノラル/ステレオ切替');
+      track.isMono = !track.isMono;
+      syncTrackButtonStates(track, header._trackRefs);
+      selectTrackForInspector(track.id, true);
+      showToast(`${track.name}: ${track.isMono ? 'MONO' : 'STEREO'}`);
+    });
+
+    topDiv.appendChild(nameInput);
+    topDiv.appendChild(monoBtn);
+
+    const btnRow = document.createElement('div');
+    btnRow.className = 'track-btn-row';
+
+    const recArmBtn = document.createElement('button');
+    recArmBtn.type = 'button';
+    recArmBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.recArmedTrackId = track.id;
+      refreshAllTrackButtonStates();
+      selectTrackForInspector(track.id, true);
+      updateInputMonitorRoutingAndGain(0.02);
+      showToast(`録音対象: ${track.name}`);
+    });
+
+    const muteBtn = document.createElement('button');
+    muteBtn.type = 'button';
+    muteBtn.className = 'btn-xs';
+    muteBtn.textContent = 'M';
+    muteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      captureUndoSnapshot('ミュート切替');
+      track.muted = !track.muted;
+      syncTrackButtonStates(track, header._trackRefs);
+      if (audioCtx) applyAllEffectsToLiveAudio(0.02, state.playheadSec);
+    });
+
+    const soloBtn = document.createElement('button');
+    soloBtn.type = 'button';
+    soloBtn.className = 'btn-xs';
+    soloBtn.textContent = 'S';
+    soloBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      captureUndoSnapshot('ソロ切替');
+      track.solo = !track.solo;
+      syncTrackButtonStates(track, header._trackRefs);
+      if (audioCtx) applyAllEffectsToLiveAudio(0.02, state.playheadSec);
+    });
+
+    const autoRBtn = document.createElement('button');
+    autoRBtn.type = 'button';
+    autoRBtn.className = 'btn-xs';
+    autoRBtn.textContent = 'R';
+    autoRBtn.title = 'オートメーション読込 (ダブルクリックで消去)';
+    autoRBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      captureUndoSnapshot('Auto Read 切替');
+      track.autoRead = !track.autoRead;
+      syncTrackButtonStates(track, header._trackRefs);
+      if (audioCtx) applyAllEffectsToLiveAudio(0.02, state.playheadSec);
+      showToast(`${track.name} Auto Read: ${track.autoRead ? 'ON' : 'OFF'}`);
+    });
+    autoRBtn.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      clearTrackAutomation(track);
+    });
+
+    const autoWBtn = document.createElement('button');
+    autoWBtn.type = 'button';
+    autoWBtn.className = 'btn-xs';
+    autoWBtn.textContent = 'W';
+    autoWBtn.title = 'オートメーション書込';
+    autoWBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      captureUndoSnapshot('Auto Write 切替');
+      track.autoWrite = !track.autoWrite;
+      syncTrackButtonStates(track, header._trackRefs);
+      showToast(`${track.name} Auto Write: ${track.autoWrite ? 'ON' : 'OFF'}`);
+    });
+
+    const dupBtn = document.createElement('button');
+    dupBtn.type = 'button';
+    dupBtn.className = 'btn-xs';
+    dupBtn.textContent = '複製';
+    dupBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      duplicateTrack(track.id);
+    });
+
+    const delTrkBtn = document.createElement('button');
+    delTrkBtn.type = 'button';
+    delTrkBtn.className = 'btn-xs active-pink';
+    delTrkBtn.textContent = '削除';
+    delTrkBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      deleteTrackById(track.id);
+    });
+
+    btnRow.appendChild(recArmBtn);
+    btnRow.appendChild(muteBtn);
+    btnRow.appendChild(soloBtn);
+    btnRow.appendChild(autoRBtn);
+    btnRow.appendChild(autoWBtn);
+    btnRow.appendChild(dupBtn);
+    btnRow.appendChild(delTrkBtn);
+
+    const mixRow = document.createElement('div');
+    mixRow.className = 'track-mix-row';
+
+    const volLabel = document.createElement('span');
+    volLabel.textContent = 'VOL';
+
+    const volSlider = document.createElement('input');
+    volSlider.type = 'range';
+    volSlider.min = 0;
+    volSlider.max = 1.2;
+    volSlider.step = 0.01;
+    volSlider.value = track.volume;
+    volSlider.addEventListener('pointerdown', () => captureUndoSnapshot('トラック音量変更'));
+    attachUnifiedSliderZoom(
+      volSlider,
+      { title: `${track.name} VOL`, kind: 'percent', minLabel: '0%', midLabel: '60%', maxLabel: '120%' },
+      (val) => {
+        track.volume = val;
+        if (state.mixerViewMode === 'track' && state.selectedTrackId === track.id) syncInspectorUI(false);
+        recordAutomationPoint(track, state.playheadSec, track.volume, track.pan);
+        if (audioCtx) applyAllEffectsToLiveAudio(0.02, state.playheadSec);
+      }
+    );
+
+    const panLabel = document.createElement('span');
+    panLabel.textContent = 'PAN';
+
+    const panSlider = document.createElement('input');
+    panSlider.type = 'range';
+    panSlider.min = -1;
+    panSlider.max = 1;
+    panSlider.step = 0.01;
+    panSlider.value = track.pan;
+    panSlider.addEventListener('pointerdown', () => captureUndoSnapshot('トラック PAN変更'));
+    attachUnifiedSliderZoom(
+      panSlider,
+      { title: `${track.name} PAN`, kind: 'pan' },
+      (val) => {
+        track.pan = val;
+        recordAutomationPoint(track, state.playheadSec, track.volume, track.pan);
+        if (audioCtx) applyAllEffectsToLiveAudio(0.02, state.playheadSec);
+      }
+    );
+
+    mixRow.appendChild(volLabel);
+    mixRow.appendChild(volSlider);
+    mixRow.appendChild(panLabel);
+    mixRow.appendChild(panSlider);
+
+    header._trackRefs = {
+      monoBtn,
+      recArmBtn,
+      muteBtn,
+      soloBtn,
+      autoRBtn,
+      autoWBtn,
+      volSlider,
+      panSlider
+    };
+    syncTrackButtonStates(track, header._trackRefs);
+
+    header.appendChild(topDiv);
+    header.appendChild(btnRow);
+    header.appendChild(mixRow);
+    fixedHeaders.appendChild(header);
+
+    const lane = document.createElement('div');
+    lane.className = `lane-area ${state.gridVisible ? '' : 'grid-off'}`;
+    lane.style.width = laneWidthPx + 'px';
+    lane.style.height = laneHeightPx + 'px';
+    lane.style.minHeight = laneHeightPx + 'px';
+    lane.style.backgroundImage = gridBgUrl;
+    lane.style.backgroundSize = `${barPx}px ${laneHeightPx}px`;
+
+    lane.addEventListener('pointerdown', (e) => {
+      if (isOperationLocked) return;
+      unlockAudioForGestureSync();
+      selectTrackForInspector(track.id, true);
+      if (e.target.closest('.clip-box')) return;
+      const rect = lane.getBoundingClientRect();
+      const sec = applySnap(Math.max(0, e.clientX - rect.left) / PX_PER_SEC);
+      setPlayhead(sec, false);
+      if (state.isPlaying) startPlayback(sec);
+    });
+
+    track.clips.forEach((clip) => {
+      const isSelectedClip = state.selectedClipId === clip.id;
+      const clipEl = document.createElement('div');
+      clipEl.className = `clip-box ${isSelectedClip ? 'selected' : ''}`;
+      clipEl.dataset.clipId = clip.id;
+      clipEl.style.left = (clip.startSec * PX_PER_SEC) + 'px';
+      clipEl.style.width = Math.max(24, Math.round(clip.durationSec * PX_PER_SEC)) + 'px';
+
+      const labelEl = document.createElement('div');
+      labelEl.className = 'clip-label';
+      labelEl.textContent = clip.name;
+
+      const waveWrap = document.createElement('div');
+      waveWrap.className = 'clip-wave-wrap';
+
+      clipEl.appendChild(labelEl);
+      clipEl.appendChild(waveWrap);
+
+      clipEl.addEventListener('pointerdown', (e) => {
+        if (isOperationLocked) return;
+        unlockAudioForGestureSync();
+        e.stopPropagation();
+        state.selectedClipId = clip.id;
+        state.selectedTrackId = track.id;
+        state.mixerViewMode = 'track';
+
+        const clipRect = clipEl.getBoundingClientRect();
+        const tapSec = applySnap(clip.startSec + Math.max(0, e.clientX - clipRect.left) / PX_PER_SEC);
+        setPlayhead(tapSec, false);
+        if (state.isPlaying) startPlayback(tapSec);
+
+        const startX = e.clientX;
+        const origStartSec = clip.startSec;
+        let moved = false;
+        let snapCaptured = false;
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          if (Math.abs(dx) > 4) moved = true;
+          if (!moved) return;
+          if (!snapCaptured) {
+            captureUndoSnapshot('クリップ移動');
+            snapCaptured = true;
+          }
+          clip.startSec = applySnap(origStartSec + dx / PX_PER_SEC);
+          clipEl.style.left = (clip.startSec * PX_PER_SEC) + 'px';
+          adjustBarsToFitEndSec(clip.startSec + clip.durationSec);
+        };
+
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          syncInspectorUI(true);
+          renderTracks(false);
+          if (state.isPlaying) startPlayback(state.playheadSec);
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+
+      lane.appendChild(clipEl);
+      renderClipHighResWaveform(waveWrap, clip, isSelectedClip);
+    });
+
+    lanesContainer.appendChild(lane);
+  });
+
+  if (arrangerScroll) {
+    arrangerScroll.scrollTop = prevScrollTop;
+    fixedHeaders.scrollTop = prevScrollTop;
+  }
+  updatePlayheadVisual(false);
+}
+
+function setPlayhead(sec, followScroll = false) {
+  state.playheadSec = Math.max(0, Math.min(getTotalSeconds(), sec));
+  const disp = document.getElementById('time-display');
+  if (disp) disp.textContent = formatBeatPosition(state.playheadSec);
+  updatePlayheadVisual(followScroll);
+}
+
+function updatePlayheadVisual(followScroll = false) {
+  const ph = document.getElementById('playhead');
+  if (!ph) return;
+  const headXInLane = state.playheadSec * PX_PER_SEC;
+  ph.style.left = headXInLane + 'px';
+
+  const scroller = document.getElementById('arranger-scroll');
+  if (followScroll && scroller) {
+    const visibleLaneWidth = Math.max(80, scroller.clientWidth);
+    const currentScroll = scroller.scrollLeft;
+    if (headXInLane > currentScroll + visibleLaneWidth * 0.85 || headXInLane < currentScroll) {
+      scroller.scrollLeft = Math.max(0, headXInLane - visibleLaneWidth * 0.25);
+    }
+  }
+}
+
+function renderLoop() {
+  if (state.isPlaying && audioCtx && !isOperationLocked) {
+    const nextSec = playStartOffsetSec + (audioCtx.currentTime - playStartCtxTime);
+    const secPerBeat = 60 / Math.max(40, state.bpm);
+    const currentBeatIndex = Math.floor(nextSec / secPerBeat);
+    if (currentBeatIndex > lastClickBeatIndex) {
+      lastClickBeatIndex = currentBeatIndex;
+      playClickSound(currentBeatIndex % state.beatsPerBar === 0);
+    }
+    if (nextSec >= getTotalSeconds()) {
+      setPlayhead(0, true);
+      stopPlayback();
+    } else {
+      setPlayhead(nextSec, true);
+      state.tracks.forEach((trk) => {
+        if (trk.autoWrite) {
+          recordAutomationPoint(trk, nextSec, trk.volume, trk.pan);
+        }
+      });
+      applyAllEffectsToLiveAudio(0.03, nextSec);
+    }
+  }
+  requestAnimationFrame(renderLoop);
+}
+
+// エフェクト & ミキサー UIの同期
+function syncInspectorUI(rebuildSliders = true) {
+  const target = getCurrentMixerTarget();
+  const btnTrack = document.getElementById('btn-mixer-track');
+  const btnMaster = document.getElementById('btn-mixer-master');
+  btnTrack.classList.toggle('active-cyan', !target.isMaster);
+  btnMaster.classList.toggle('active-amber', target.isMaster);
+  flushButtonPaint(btnTrack);
+  flushButtonPaint(btnMaster);
+
+  document.getElementById('mixer-target-badge').textContent = target.label;
+  document.getElementById('mixer-vol-label').textContent = target.isMaster ? 'MIX 音量' : 'TRK音量';
+
+  const volSlider = document.getElementById('mixer-vol-slider');
+  volSlider.value = target.volume;
+  document.getElementById('mixer-vol-val').textContent = `${Math.round(target.volume * 100)}%`;
+
+  document.getElementById('active-preset-label').textContent = target.preset;
+  document.querySelectorAll('.preset-btn').forEach((btn) => {
+    btn.classList.toggle('active-cyan', btn.dataset.preset === target.preset);
+    flushButtonPaint(btn);
+  });
+
+  if (!FX_KEYS.includes(state.activeFxTab)) state.activeFxTab = 'eq';
+  document.querySelectorAll('#fx-tabs .fx-tab-btn').forEach((btn) => {
+    const fxKey = btn.dataset.fx;
+    btn.classList.toggle('active-cyan', state.activeFxTab === fxKey);
+    btn.classList.toggle('active-lime', Boolean(target.fx[fxKey] && target.fx[fxKey].enabled));
+    flushButtonPaint(btn);
+  });
+
+  const currentFxKey = state.activeFxTab;
+  const isCurrentOn = Boolean(target.fx[currentFxKey] && target.fx[currentFxKey].enabled);
+  document.getElementById('fx-current-name').textContent =
+    `${FX_LABELS[currentFxKey]} (${target.isMaster ? 'MASTER' : target.track.name})`;
+
+  const powerBtn = document.getElementById('btn-fx-power');
+  powerBtn.textContent = isCurrentOn ? 'ON' : 'OFF';
+  powerBtn.className = `btn-xs ${isCurrentOn ? 'active-lime' : ''}`;
+  flushButtonPaint(powerBtn);
+
+  const enabledList = getEnabledFxNames(target.fx);
+  document.getElementById('fx-chain-summary').textContent =
+    enabledList.length > 0 ? `有効FX: ${enabledList.join(' + ')}` : '有効FX: なし (OFF)';
+
+  if (rebuildSliders) renderFxParamsUI();
+}
+
+function applyPresetToCurrentTarget(presetKey) {
+  if (isOperationLocked || !PRESETS[presetKey]) return;
+  captureUndoSnapshot(`プリセット ${PRESETS[presetKey].label}`);
+  const target = getCurrentMixerTarget();
+  const clonedFx = mergeFxWithDefaults(PRESETS[presetKey].fx);
+  if (target.isMaster) {
+    state.activePreset = presetKey;
+    state.masterFx = clonedFx;
+  } else if (target.track) {
+    target.track.activePreset = presetKey;
+    target.track.fx = clonedFx;
+  }
+  syncInspectorUI(true);
+  ensureAudioEngine();
+  applyAllEffectsToLiveAudio(0.08);
+  showToast(`${target.label} に「${PRESETS[presetKey].label}」を適用`);
+}
+
+function toggleCurrentFxPower() {
+  if (isOperationLocked) return;
+  const target = getCurrentMixerTarget();
+  const fxObj = target.fx[state.activeFxTab];
+  if (!fxObj) return;
+  captureUndoSnapshot(`${FX_LABELS[state.activeFxTab]} ON/OFF`);
+  fxObj.enabled = !fxObj.enabled;
+  syncInspectorUI(false);
+  ensureAudioEngine();
+  applyAllEffectsToLiveAudio(0.02, state.playheadSec);
+  showToast(`${FX_LABELS[state.activeFxTab]}: ${fxObj.enabled ? 'ON' : 'OFF'}`);
+}
+
+function renderFxParamsUI() {
+  const box = document.getElementById('fx-params-container');
+  box.innerHTML = '';
+  const target = getCurrentMixerTarget();
+  const tab = state.activeFxTab;
+  const fx = target.fx;
+
+  const addSlider = (label, min, max, step, value, unit, onChange) => {
+    const decimals = step < 0.05 ? 2 : 1;
+    const row = document.createElement('div');
+    row.className = 'param-row';
+
+    const lbl = document.createElement('label');
+    lbl.textContent = label;
+
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    slider.min = min;
+    slider.max = max;
+    slider.step = step;
+    slider.value = value;
+
+    const valEl = document.createElement('span');
+    valEl.className = 'param-val';
+    valEl.textContent = `${Number(value).toFixed(decimals)}${unit}`;
+
+    slider.addEventListener('pointerdown', () => captureUndoSnapshot(`${FX_LABELS[tab]}調整`));
+    attachUnifiedSliderZoom(
+      slider,
+      { title: `${FX_LABELS[tab]}: ${label}`, kind: 'number', decimals, unit },
+      (v) => {
+        if (isOperationLocked) return;
+        valEl.textContent = `${v.toFixed(decimals)}${unit}`;
+        onChange(v);
+        if (fx[tab] && !fx[tab].enabled) {
+          fx[tab].enabled = true;
+          syncInspectorUI(false);
+        }
+        ensureAudioEngine();
+        applyAllEffectsToLiveAudio(0.03);
+      }
+    );
+
+    row.appendChild(lbl);
+    row.appendChild(slider);
+    row.appendChild(valEl);
+    box.appendChild(row);
+  };
+
+  if (tab === 'eq') {
+    addSlider('LOW', -12, 12, 0.25, fx.eq.lowGain, 'dB', (v) => { fx.eq.lowGain = v; });
+    addSlider('MID Freq', 300, 4500, 25, fx.eq.midFreq, 'Hz', (v) => { fx.eq.midFreq = v; });
+    addSlider('MID Gain', -12, 12, 0.25, fx.eq.midGain, 'dB', (v) => { fx.eq.midGain = v; });
+    addSlider('HIGH', -12, 12, 0.25, fx.eq.highGain, 'dB', (v) => { fx.eq.highGain = v; });
+  } else if (tab === 'comp') {
+    addSlider('Thresh', -48, 0, 0.5, fx.comp.threshold, 'dB', (v) => { fx.comp.threshold = v; });
+    addSlider('Ratio', 1, 12, 0.25, fx.comp.ratio, ':1', (v) => { fx.comp.ratio = v; });
+    addSlider('Attack', 0.001, 0.1, 0.001, fx.comp.attack, 's', (v) => { fx.comp.attack = v; });
+    addSlider('Release', 0.05, 1.0, 0.01, fx.comp.release, 's', (v) => { fx.comp.release = v; });
+  } else if (tab === 'sibil') {
+    addSlider('Sibil Freq', 3500, 10000, 50, fx.sibil.freq, 'Hz', (v) => { fx.sibil.freq = v; });
+    addSlider('De-Ess量', 0, 1, 0.01, fx.sibil.amount, '', (v) => { fx.sibil.amount = v; });
+  } else if (tab === 'sat') {
+    addSlider('Sat Drive', 0, 1, 0.01, fx.sat.drive, '', (v) => { fx.sat.drive = v; });
+  } else if (tab === 'dub') {
+    addSlider('Dub Width', 0.1, 1, 0.01, fx.dub.width, '', (v) => { fx.dub.width = v; });
+    addSlider('Dub Mix', 0, 1, 0.01, fx.dub.mix, '', (v) => { fx.dub.mix = v; });
+  } else if (tab === 'gate') {
+    addSlider('Gate Thresh', -80, -15, 0.5, fx.gate.threshold, 'dB', (v) => { fx.gate.threshold = v; });
+    addSlider('Release', 0.02, 0.6, 0.01, fx.gate.release, 's', (v) => { fx.gate.release = v; });
+  } else if (tab === 'duck') {
+    addSlider('Dly Time', 0.05, 1.0, 0.01, fx.duck.time, 's', (v) => { fx.duck.time = v; });
+    addSlider('Feedback', 0, 0.8, 0.01, fx.duck.feedback, '', (v) => { fx.duck.feedback = v; });
+    addSlider('Duck量', 0, 1, 0.01, fx.duck.duckAmount, '', (v) => { fx.duck.duckAmount = v; });
+  } else if (tab === 'rev') {
+    addSlider('Wet', 0, 1, 0.01, fx.rev.wet, '', (v) => { fx.rev.wet = v; });
+    addSlider('Decay', 0.3, 3.5, 0.05, fx.rev.decay, 's', (v) => { fx.rev.decay = v; });
+  } else if (tab === 'dly') {
+    addSlider('Wet', 0, 0.8, 0.01, fx.dly.wet, '', (v) => { fx.dly.wet = v; });
+    addSlider('Time', 0.05, 1.0, 0.01, fx.dly.time, 's', (v) => { fx.dly.time = v; });
+    addSlider('Feedback', 0, 0.8, 0.01, fx.dly.feedback, '', (v) => { fx.dly.feedback = v; });
+  } else if (tab === 'max') {
+    addSlider('MaxGain', 0.5, 2.0, 0.02, fx.max.gain, 'x', (v) => { fx.max.gain = v; });
+    addSlider('Ceiling', -3.0, 0.0, 0.05, fx.max.ceiling, 'dB', (v) => { fx.max.ceiling = v; });
+  }
+}
+
+// .WING 保存 & 読込
+function float32ChannelToBase64Pcm16(float32Arr) {
+  const pcm16 = new Int16Array(float32Arr.length);
+  for (let i = 0; i < float32Arr.length; i++) {
+    const s = Math.max(-1, Math.min(1, float32Arr[i]));
+    pcm16[i] = s < 0 ? Math.round(s * 0x8000) : Math.round(s * 0x7FFF);
+  }
+  const bytes = new Uint8Array(pcm16.buffer);
+  const parts = [];
+  for (let i = 0; i < bytes.length; i += 0x4000) {
+    parts.push(String.fromCharCode.apply(null, bytes.subarray(i, Math.min(bytes.length, i + 0x4000))));
+  }
+  return btoa(parts.join(''));
+}
+
+function base64Pcm16ToFloat32Channel(b64Str) {
+  const binStr = atob(b64Str);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+  const sampleCount = Math.floor(bytes.length / 2);
+  const pcm16 = new Int16Array(bytes.buffer, 0, sampleCount);
+  const out = new Float32Array(sampleCount);
+  for (let i = 0; i < sampleCount; i++) out[i] = pcm16[i] / (pcm16[i] < 0 ? 0x8000 : 0x7FFF);
+  return out;
+}
+
+async function buildProjectRecordMemorySafe(customName = null) {
+  const targetName = formatWingName(customName || state.projectName || 'WING_Project');
+  const serializedTracks = [];
+  for (const t of state.tracks) {
+    const clipsOut = [];
+    for (const c of (t.clips || [])) {
+      c.wavePeaks = null;
+      const channelsB64 = [];
+      let sampleRate = 44100;
+      if (c.audioBuffer) {
+        sampleRate = c.audioBuffer.sampleRate || 44100;
+        for (let ch = 0; ch < (c.audioBuffer.numberOfChannels || 1); ch++) {
+          channelsB64.push(float32ChannelToBase64Pcm16(c.audioBuffer.getChannelData(ch)));
+        }
+      }
+      await yieldToMainThread(10);
+      clipsOut.push({
+        id: c.id,
+        name: c.name,
+        startSec: c.startSec,
+        offsetSec: c.offsetSec,
+        durationSec: c.durationSec,
+        pitchSemitone: c.pitchSemitone || 0,
+        sampleRate,
+        encoding: 'pcm16_b64',
+        channelsB64
+      });
+    }
+    serializedTracks.push({
+      id: t.id,
+      name: t.name,
+      isMono: t.isMono,
+      muted: t.muted,
+      solo: t.solo,
+      volume: t.volume,
+      pan: t.pan,
+      activePreset: t.activePreset || 'FLAT',
+      fx: mergeFxWithDefaults(t.fx),
+      autoRead: t.autoRead,
+      autoWrite: t.autoWrite,
+      automation: t.automation || [],
+      clips: clipsOut
+    });
+    await yieldToMainThread(15);
+  }
+  return {
+    format: 'WING_DAW_PROJECT',
+    version: '2.2',
+    id: state.projectId,
+    name: targetName,
+    bpm: state.bpm,
+    bars: state.bars,
+    gridDivision: state.gridDivision,
+    masterMixVolume: state.masterMixVolume,
+    activePreset: state.activePreset,
+    masterFx: mergeFxWithDefaults(state.masterFx),
+    tracks: serializedTracks
+  };
+}
+
+async function applyProjectRecord(found) {
+  if (!found) return;
+  ensureAudioEngine();
+  undoStack.length = 0;
+  Object.assign(state, {
+    projectId: found.id || ('proj_' + Date.now()),
+    projectName: formatWingName(found.name),
+    bpm: found.bpm || DEFAULT_BPM,
+    bars: found.bars || DEFAULT_FIVE_MIN_BARS,
+    gridDivision: found.gridDivision || 4,
+    masterMixVolume: found.masterMixVolume ?? 0.9,
+    activePreset: found.activePreset || 'FLAT',
+    masterFx: mergeFxWithDefaults(found.masterFx || found.fx)
+  });
+
+  document.getElementById('input-bpm').value = state.bpm;
+  document.getElementById('input-bars').value = state.bars;
+  document.getElementById('select-grid-div').value = String(state.gridDivision);
+  syncToolbarToggleButtons();
+
+  const ctxSampleRate = (audioCtx && audioCtx.sampleRate) || 44100;
+  const nextTracks = [];
+  for (const st of (found.tracks || [])) {
+    const nextClips = [];
+    for (const sc of (st.clips || [])) {
+      let buf = null;
+      if (sc.encoding === 'pcm16_b64' && Array.isArray(sc.channelsB64) && sc.channelsB64.length > 0 && audioCtx) {
+        const sr = sc.sampleRate || ctxSampleRate;
+        const chFloats = sc.channelsB64.map((b64) => base64Pcm16ToFloat32Channel(b64));
+        const len = chFloats[0] ? chFloats[0].length : 0;
+        if (len > 0) {
+          buf = audioCtx.createBuffer(chFloats.length, len, sr);
+          chFloats.forEach((arr, chIdx) => buf.getChannelData(chIdx).set(arr));
+          await yieldToMainThread(10);
+        }
+      }
+      nextClips.push({
+        id: sc.id || ('clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        name: sc.name || 'Clip',
+        audioBuffer: buf,
+        wavePeaks: null,
+        startSec: sc.startSec || 0,
+        offsetSec: sc.offsetSec || 0,
+        durationSec: sc.durationSec || (buf ? buf.duration : 1),
+        pitchSemitone: sc.pitchSemitone || 0
+      });
+    }
+    nextTracks.push({
+      id: st.id || ('trk_' + Math.random().toString(36).slice(2, 7)),
+      name: st.name || 'Track',
+      isMono: Boolean(st.isMono),
+      muted: Boolean(st.muted),
+      solo: Boolean(st.solo),
+      volume: st.volume ?? 0.85,
+      pan: st.pan ?? 0,
+      activePreset: st.activePreset || 'FLAT',
+      fx: mergeFxWithDefaults(st.fx),
+      autoRead: st.autoRead ?? true,
+      autoWrite: Boolean(st.autoWrite),
+      automation: st.automation || [],
+      clips: nextClips
+    });
+  }
+
+  state.tracks = nextTracks.length > 0 ? nextTracks : [createDefaultTrack('トラック 1', false)];
+  state.selectedTrackId = state.tracks[0].id;
+  state.recArmedTrackId = state.tracks[0].id;
+  state.mixerViewMode = 'track';
+
+  ensureAudioEngine();
+  updateInputMonitorRoutingAndGain(0.02);
+  syncBarsWithAllClips();
+  setPlayhead(0, false);
+  updateUndoButtonState();
+  syncInspectorUI(true);
+  renderTracks(true);
+}
+
+async function exportProjectToDeviceWingFile() {
+  if (isOperationLocked) return;
+  const baseDefault = formatWingName(state.projectName || 'WING_Project').replace(/\.WING$/i, '');
+  const nameInput = prompt('本体に保存するファイル名 (.WING)', baseDefault);
+  if (nameInput === null) return;
+  const fileName = formatWingName(nameInput);
+  state.projectName = fileName;
+
+  stopPlayback();
+  releaseRecordingBuffers();
+  undoStack.length = 0;
+  updateUndoButtonState();
+  setOperationLock(true, '.WING を保存中...', 'メモリを抑えながら保存ファイルを生成しています。');
+
+  let url = null;
+  try {
+    await yieldToMainThread(25);
+    let record = await buildProjectRecordMemorySafe(fileName);
+    let jsonStr = JSON.stringify(record);
+    record = null;
+    let blob = new Blob([jsonStr], { type: 'application/octet-stream' });
+    jsonStr = null;
+    url = URL.createObjectURL(blob);
+    blob = null;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    await yieldToMainThread(60);
+    showToast(`「${fileName}」を保存しました`);
+  } catch (_) {
+    showToast('保存時のメモリ上限に達しました');
+  } finally {
+    if (url) setTimeout(() => URL.revokeObjectURL(url), 3500);
+    releaseRecordingBuffers();
+    setOperationLock(false);
+  }
+}
+
+async function importProjectFromDeviceWingFile(file) {
+  if (isOperationLocked || !file) return;
+  await resumeAudioContextAsync();
+  stopPlayback();
+  releaseRecordingBuffers();
+  undoStack.length = 0;
+  updateUndoButtonState();
+  setOperationLock(true, '.WING を読み込み中...', 'プロジェクトデータを復元しています。');
+
+  try {
+    await yieldToMainThread(20);
+    let text = await file.text();
+    let parsed = JSON.parse(text);
+    text = null;
+    if (!parsed || !Array.isArray(parsed.tracks)) {
+      showToast('有効な.WING データではありません');
+      return;
+    }
+    parsed.name = formatWingName(parsed.name || file.name);
+    await applyProjectRecord(parsed);
+    parsed = null;
+    enterDawScreen();
+    showToast(`「${state.projectName}」を読み込みました`);
+  } catch (_) {
+    showToast('.WING ファイルの読み込みに失敗しました');
+  } finally {
+    releaseRecordingBuffers();
+    setOperationLock(false);
+  }
+}
+
+// MP3 書き出し
+function detectAudioBarRange(targetTrackIds = null) {
+  const secPerBar = Math.max(0.1, getSecondsPerBar());
+  let minStartSec = Infinity;
+  let maxEndSec = -Infinity;
+  let clipCount = 0;
+
+  state.tracks.forEach((t) => {
+    if (targetTrackIds && !targetTrackIds.includes(t.id)) return;
+    t.clips.forEach((c) => {
+      if (!c.audioBuffer && !(c.durationSec > 0)) return;
+      const s = Math.max(0, c.startSec || 0);
+      const e = Math.max(s, s + (c.durationSec || 0));
+      minStartSec = Math.min(minStartSec, s);
+      maxEndSec = Math.max(maxEndSec, e);
+      clipCount++;
+    });
+  });
+
+  if (clipCount === 0 || !isFinite(minStartSec) || !isFinite(maxEndSec)) {
+    return { startBar: 1, endBar: Math.max(1, state.bars), detected: false };
+  }
+  return {
+    startBar: Math.max(1, Math.floor(minStartSec / secPerBar) + 1),
+    endBar: Math.max(1, Math.ceil(maxEndSec / secPerBar)),
+    detected: true
+  };
+}
+
+function applyDetectedBarRangeToExportModal() {
+  const checkedIds = Array.from(document.querySelectorAll('.export-trk-cb:checked')).map((el) => el.dataset.trackId);
+  const range = detectAudioBarRange(checkedIds.length > 0 ? checkedIds : null);
+  document.getElementById('export-start-bar').value = range.startBar;
+  document.getElementById('export-end-bar').value = range.endBar;
+  document.getElementById('export-range-hint').textContent = range.detected
+    ? `自動判別: ${range.startBar}小節~${range.endBar}小節`
+    : `未検出のため ${range.startBar}小節~${range.endBar}小節を設定中`;
+}
+
+async function openExportModal() {
+  if (isOperationLocked) return;
+  const wrap = document.getElementById('export-track-checkboxes');
+  wrap.innerHTML = '';
+  state.tracks.forEach((t, idx) => {
+    const lbl = document.createElement('label');
+    lbl.style.display = 'flex';
+    lbl.style.alignItems = 'center';
+    lbl.style.gap = '6px';
+    lbl.style.padding = '4px 0';
+    lbl.style.fontSize = '12px';
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.className = 'export-trk-cb';
+    cb.dataset.trackId = t.id;
+    cb.checked = !t.muted;
+    cb.addEventListener('change', applyDetectedBarRangeToExportModal);
+
+    lbl.appendChild(cb);
+    lbl.appendChild(document.createTextNode(`${idx + 1}. ${t.name} (${t.isMono ? 'MONO' : 'STEREO'})`));
+    wrap.appendChild(lbl);
+  });
+
+  applyDetectedBarRangeToExportModal();
+  document.getElementById('modal-export').classList.add('open');
+  await loadLameJsOnce();
+}
+
+function floatTo16BitPCM(float32Arr) {
+  const out = new Int16Array(float32Arr.length);
+  for (let i = 0; i < float32Arr.length; i++) {
+    const s = Math.max(-1, Math.min(1, float32Arr[i]));
+    out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+  }
+  return out;
+}
+
+function encodeMp3FromStereoBuffers(leftFloat, rightFloat, sampleRate) {
+  if (!window.lamejs || !window.lamejs.Mp3Encoder) return null;
+  const encoder = new window.lamejs.Mp3Encoder(2, sampleRate, 192);
+  const blockSize = 1152;
+  const mp3Data = [];
+  let left16 = floatTo16BitPCM(leftFloat);
+  let right16 = floatTo16BitPCM(rightFloat);
+  for (let i = 0; i < left16.length; i += blockSize) {
+    const buf = encoder.encodeBuffer(left16.subarray(i, i + blockSize), right16.subarray(i, i + blockSize));
+    if (buf.length > 0) mp3Data.push(new Int8Array(buf));
+  }
+  const endBuf = encoder.flush();
+  if (endBuf.length > 0) mp3Data.push(new Int8Array(endBuf));
+  left16 = null;
+  right16 = null;
+  const outBlob = new Blob(mp3Data, { type: 'audio/mp3' });
+  mp3Data.length = 0;
+  return outBlob;
+}
+
+async function exportSelectedTracksAsMp3() {
+  if (isOperationLocked) return;
+  const checkedIds = Array.from(document.querySelectorAll('.export-trk-cb:checked')).map((el) => el.dataset.trackId);
+  if (checkedIds.length === 0) {
+    showToast('書き出すトラックを選択してください');
+    return;
+  }
+
+  const startBar = Math.max(1, parseInt(document.getElementById('export-start-bar').value, 10) || 1);
+  const endBar = Math.max(startBar, parseInt(document.getElementById('export-end-bar').value, 10) || startBar);
+
+  document.getElementById('modal-export').classList.remove('open');
+  stopPlayback();
+  releaseRecordingBuffers();
+  setOperationLock(true, 'MP3を書き出し中...', `${startBar}~${endBar} 小節をエンコードしています。`);
+
+  let url = null;
+  try {
+    await loadLameJsOnce();
+    await yieldToMainThread(20);
+
+    const secPerBar = getSecondsPerBar();
+    const rangeStartSec = (startBar - 1) * secPerBar;
+    const rangeEndSec = endBar * secPerBar;
+    const exportDurationSec = Math.max(0.2, rangeEndSec - rangeStartSec);
+    const sampleRate = 44100;
+    const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    let offCtx = new OfflineCtx(2, Math.ceil(sampleRate * exportDurationSec), sampleRate);
+
+    const offMasterCtrl = buildEffectChain(offCtx, offCtx.destination);
+    applyFxSetToControls(offCtx, offMasterCtrl, state.masterFx, state.masterMixVolume, 0.005);
+
+    state.tracks.filter((t) => checkedIds.includes(t.id)).forEach((track) => {
+      const offTrkCtrl = buildEffectChain(offCtx, offMasterCtrl.inputNode);
+      applyFxSetToControls(offCtx, offTrkCtrl, track.fx, 1.0, 0.005);
+
+      const g = offCtx.createGain();
+      g.gain.value = track.volume;
+      const p = offCtx.createStereoPanner();
+      p.pan.value = track.pan;
+      g.connect(p);
+      p.connect(offTrkCtrl.inputNode);
+
+      track.clips.forEach((clip) => {
+        if (!clip.audioBuffer) return;
+        const clipStart = clip.startSec || 0;
+        const clipEnd = clipStart + (clip.durationSec || 0);
+        if (clipEnd <= rangeStartSec || clipStart >= rangeEndSec) return;
+
+        const overlapStart = Math.max(clipStart, rangeStartSec);
+        const overlapEnd = Math.min(clipEnd, rangeEndSec);
+        const playDur = overlapEnd - overlapStart;
+        if (playDur <= 0.01) return;
+
+        const src = offCtx.createBufferSource();
+        src.buffer = getEffectiveBuffer(offCtx, clip.audioBuffer, track.isMono);
+        src.playbackRate.value = getEffectivePlaybackRate(clip);
+        src.connect(g);
+        src.start(
+          Math.max(0, overlapStart - rangeStartSec),
+          Math.max(0, (clip.offsetSec || 0) + (overlapStart - clipStart)),
+          playDur
+        );
+      });
+    });
+
+    let rendered = await offCtx.startRendering();
+    const left = rendered.getChannelData(0);
+    const right = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : left;
+    const baseName = (document.getElementById('export-filename').value || 'WING_DAW_Mix').trim().replace(/\.mp3$/i, '');
+    const mp3Blob = encodeMp3FromStereoBuffers(left, right, sampleRate);
+
+    rendered = null;
+    offCtx = null;
+    if (!mp3Blob) {
+      showToast('MP3 エンコーダを読み込めませんでした');
+      return;
+    }
+
+    url = URL.createObjectURL(mp3Blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${baseName}_${startBar}-${endBar}小節.mp3`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast(`「${baseName}_${startBar}-${endBar}小節.mp3」を書き出しました`);
+  } catch (_) {
+    showToast('MP3の書き出しに失敗しました');
+  } finally {
+    if (url) setTimeout(() => URL.revokeObjectURL(url), 3000);
+    releaseRecordingBuffers();
+    setOperationLock(false);
+  }
+}
+
+// 画面 & ボタン即時反映バインド
+function syncToolbarToggleButtons() {
+  const clickBtn = document.getElementById('btn-click');
+  if (clickBtn) setBtnState(clickBtn, 'active-amber', Boolean(state.clickEnabled));
+  const gridBtn = document.getElementById('btn-grid-vis');
+  if (gridBtn) setBtnState(gridBtn, 'active-cyan', Boolean(state.gridVisible));
+  const snapBtn = document.getElementById('btn-snap');
+  if (snapBtn) {
+    snapBtn.classList.toggle('active-lime', Boolean(state.snapEnabled));
+    snapBtn.textContent = state.snapEnabled ? '沿い: ON' : '沿い: OFF';
+    flushButtonPaint(snapBtn);
+  }
+  syncMonitorButtonsUI();
+}
+
+function applyGridVisibilityImmediate() {
+  const lanesContainer = document.getElementById('lanes-container');
+  if (!lanesContainer) return;
+  const barPx = Math.max(24, getSecondsPerBar() * PX_PER_SEC);
+  const laneHeightPx = window.innerHeight <= 440 ? 68 : 86;
+  const gridBgUrl = state.gridVisible ? buildBarGridDataUrl(barPx, state.gridDivision) : 'none';
+  Array.from(lanesContainer.children).forEach((lane) => {
+    lane.classList.toggle('grid-off', !state.gridVisible);
+    lane.style.backgroundImage = gridBgUrl;
+    lane.style.backgroundSize = `${barPx}px ${laneHeightPx}px`;
+  });
+  flushButtonPaint(lanesContainer);
+  lanesContainer.dataset.layoutSig = '';
+}
+
+function enterDawScreen() {
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('daw-app').classList.add('active');
+  syncToolbarToggleButtons();
+  updateUndoButtonState();
+  syncInspectorUI(true);
+  renderTracks(true);
+}
+
+function backToTitleScreen() {
+  if (isOperationLocked) return;
+  clearIntroTimers();
+  stopPlayback();
+  setInputMonitorEnabled(false, false);
+  releaseRecordingBuffers();
+  document.getElementById('intro-sequence-overlay').classList.remove('active');
+  document.getElementById('popup-step-1').classList.remove('active');
+  document.getElementById('popup-step-2').classList.remove('active');
+  document.getElementById('daw-app').classList.remove('active');
+  document.getElementById('title-screen').style.display = 'flex';
+  document.getElementById('start-menu').classList.remove('show');
+}
+
+function updateTransportButtons() {
+  const playBtn = document.getElementById('btn-play');
+  const recBtn = document.getElementById('btn-rec');
+  setBtnState(playBtn, 'active-cyan', state.isPlaying);
+  setBtnState(recBtn, 'active-pink', state.isRecording || isFinalizingRecording);
+}
+
+function bindEvents() {
+  document.addEventListener('pointerdown', unlockAudioForGestureSync, { capture: true, passive: true });
+
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('button');
+    if (btn) btn.classList.add('is-pressed');
+  }, { capture: true, passive: true });
+
+  ['pointerup', 'pointercancel', 'blur'].forEach((evName) => {
+    window.addEventListener(evName, () => {
+      document.querySelectorAll('button.is-pressed').forEach((b) => b.classList.remove('is-pressed'));
+    }, { passive: true });
+  });
+
+  const fixedHeaders = document.getElementById('fixed-track-headers');
+  const arrangerScroll = document.getElementById('arranger-scroll');
+  if (fixedHeaders && arrangerScroll) {
+    arrangerScroll.addEventListener('scroll', () => {
+      fixedHeaders.scrollTop = arrangerScroll.scrollTop;
+    });
+  }
+
+  document.getElementById('lets-go-btn').addEventListener('click', () => {
+    if (!isOperationLocked) document.getElementById('start-menu').classList.add('show');
+  });
+
+  document.getElementById('btn-new-project').addEventListener('click', launchNewProjectWithSequence);
+  document.getElementById('btn-load-wing-title').addEventListener('click', () => {
+    if (!isOperationLocked) document.getElementById('file-wing-input').click();
+  });
+
+  document.getElementById('btn-popup-1-ok').addEventListener('click', proceedToSecondPopup);
+  document.getElementById('btn-skip-intro').addEventListener('click', finishIntroAndEnterDaw);
+  document.getElementById('btn-back-title').addEventListener('click', backToTitleScreen);
+
+  document.getElementById('btn-cursor-left').addEventListener('click', () => nudgePlayhead(-1));
+  document.getElementById('btn-cursor-right').addEventListener('click', () => nudgePlayhead(1));
+
+  document.getElementById('btn-mixer-track').addEventListener('click', () => {
+    if (isOperationLocked) return;
+    state.mixerViewMode = 'track';
+    if (!state.selectedTrackId && state.tracks[0]) state.selectedTrackId = state.tracks[0].id;
+    syncInspectorUI(true);
+    syncHeaderSelectionHighlights();
+  });
+
+  document.getElementById('btn-mixer-master').addEventListener('click', () => {
+    if (isOperationLocked) return;
+    state.mixerViewMode = 'master';
+    syncInspectorUI(true);
+    syncHeaderSelectionHighlights();
+  });
+
+  const mixerVolSlider = document.getElementById('mixer-vol-slider');
+  mixerVolSlider.addEventListener('pointerdown', () => captureUndoSnapshot('音量変更'));
+  attachUnifiedSliderZoom(
+    mixerVolSlider,
+    { title: 'MIX / TRK VOL', kind: 'percent', minLabel: '0%', midLabel: '75%', maxLabel: '150%' },
+    (v) => {
+      if (isOperationLocked) return;
+      const curTarget = getCurrentMixerTarget();
+      if (curTarget.isMaster) {
+        state.masterMixVolume = v;
+      } else if (curTarget.track) {
+        curTarget.track.volume = v;
+        recordAutomationPoint(curTarget.track, state.playheadSec, curTarget.track.volume, curTarget.track.pan);
+        refreshAllTrackButtonStates();
+      }
+      document.getElementById('mixer-vol-val').textContent = `${Math.round(v * 100)}%`;
+      if (audioCtx) applyAllEffectsToLiveAudio(0.03, state.playheadSec);
+    }
+  );
+
+  document.getElementById('btn-fx-power').addEventListener('click', toggleCurrentFxPower);
+
+  document.getElementById('btn-play').addEventListener('click', () => {
+    if (isOperationLocked) return;
+    if (state.isPlaying) stopPlayback();
+    else startPlayback(state.playheadSec);
+  });
+
+  document.getElementById('btn-stop').addEventListener('click', () => {
+    if (isOperationLocked) return;
+    if (state.isRecording) {
+      finalizeRecordingAndApply(true);
+      return;
+    }
+    stopPlayback();
+    setPlayhead(0, true);
+  });
+
+  document.getElementById('btn-rec').addEventListener('click', toggleRecording);
+
+  // 返し音（モニター）ON/OFFボタン
+  document.getElementById('btn-monitor').addEventListener('click', async () => {
+    if (isOperationLocked) return;
+    await setInputMonitorEnabled(!state.inputMonitorEnabled, true);
+  });
+
+  document.getElementById('btn-modal-monitor-toggle').addEventListener('click', async () => {
+    if (isOperationLocked) return;
+    await setInputMonitorEnabled(!state.inputMonitorEnabled, true);
+  });
+
+  document.getElementById('btn-monitor-anti-fb').addEventListener('click', () => {
+    if (isOperationLocked) return;
+    state.monitorAntiFeedback = !state.monitorAntiFeedback;
+    syncMonitorButtonsUI();
+    updateInputMonitorRoutingAndGain(0.02);
+    showToast(`ハウリング抑制フィルター: ${state.monitorAntiFeedback ? 'ON' : 'OFF'}`);
+  });
+
+  const monitorVolSlider = document.getElementById('monitor-vol-slider');
+  attachUnifiedSliderZoom(
+    monitorVolSlider,
+    { title: '返し音 MONITOR VOL', kind: 'percent', minLabel: '0%', midLabel: '60%', maxLabel: '120%' },
+    (v) => {
+      state.monitorVolume = v;
+      document.getElementById('monitor-vol-val').textContent = `${Math.round(v * 100)}%`;
+      updateInputMonitorRoutingAndGain(0.02);
+    }
+  );
+
+  // オーディオ入出力設定モーダル
+  document.getElementById('btn-mic-setup').addEventListener('click', async () => {
+    if (isOperationLocked) return;
+    syncMonitorButtonsUI();
+    document.getElementById('modal-mic').classList.add('open');
+    await refreshAudioDevices();
+  });
+
+  document.getElementById('close-modal-mic').addEventListener('click', () => {
+    document.getElementById('modal-mic').classList.remove('open');
+  });
+
+  document.getElementById('btn-refresh-mics').addEventListener('click', refreshAudioDevices);
+
+  document.getElementById('btn-save-mic-choice').addEventListener('click', async () => {
+    const prevMicId = state.selectedMicId;
+    state.selectedMicId = document.getElementById('mic-device-select').value;
+    state.selectedOutputId = document.getElementById('output-device-select').value;
+
+    unlockAudioForGestureSync();
+    const switched = await applySelectedOutputDevice(state.selectedOutputId);
+
+    // 入力デバイスが切り替わり、かつモニターON中ならストリームを再接続
+    if (state.inputMonitorEnabled && prevMicId !== state.selectedMicId && !state.isRecording) {
+      teardownInputMonitorGraph(true);
+      await startInputMonitorWithStream(null);
+    }
+
+    document.getElementById('modal-mic').classList.remove('open');
+    if (switched) {
+      showToast('入力・出力デバイスを反映しました');
+    } else {
+      showToast('設定を反映しました（出力は端末設定を使用）');
+    }
+  });
+
+  document.getElementById('input-bpm').addEventListener('focus', () => captureUndoSnapshot('BPM変更'));
+  document.getElementById('input-bpm').addEventListener('change', (e) => {
+    if (isOperationLocked) return;
+    state.bpm = Math.max(40, Math.min(240, parseInt(e.target.value, 10) || DEFAULT_BPM));
+    e.target.value = state.bpm;
+    syncBarsWithAllClips();
+    renderTracks(true);
+  });
+
+  document.getElementById('btn-click').addEventListener('click', () => {
+    if (isOperationLocked) return;
+    state.clickEnabled = !state.clickEnabled;
+    syncToolbarToggleButtons();
+    showToast(`クリック音: ${state.clickEnabled ? 'ON' : 'OFF'}`);
+  });
+
+  document.getElementById('btn-grid-vis').addEventListener('click', () => {
+    if (isOperationLocked) return;
+    state.gridVisible = !state.gridVisible;
+    syncToolbarToggleButtons();
+    applyGridVisibilityImmediate();
+  });
+
+  document.getElementById('select-grid-div').addEventListener('change', (e) => {
+    if (isOperationLocked) return;
+    state.gridDivision = parseInt(e.target.value, 10) || 4;
+    applyGridVisibilityImmediate();
+    showToast(`グリッド分割: ${state.gridDivision}分割`);
+  });
+
+  document.getElementById('btn-snap').addEventListener('click', () => {
+    if (isOperationLocked) return;
+    state.snapEnabled = !state.snapEnabled;
+    syncToolbarToggleButtons();
+  });
+
+  document.getElementById('input-bars').addEventListener('focus', () => captureUndoSnapshot('小節数変更'));
+  document.getElementById('input-bars').addEventListener('change', (e) => {
+    if (isOperationLocked) return;
+    state.bars = Math.max(4, Math.min(512, parseInt(e.target.value, 10) || DEFAULT_FIVE_MIN_BARS));
+    e.target.value = state.bars;
+    renderTracks(true);
+  });
+
+  document.getElementById('btn-add-track').addEventListener('click', () => addTrack());
+
+  document.getElementById('btn-load-audio').addEventListener('click', () => {
+    if (isOperationLocked) return;
+    const input = document.getElementById('file-audio-input');
+    input.value = '';
+    input.click();
+  });
+
+  document.getElementById('file-audio-input').addEventListener('change', async (e) => {
+    if (e.target.files && e.target.files.length > 0) await handleAudioFilesSelected(e.target.files);
+    e.target.value = '';
+  });
+
+  document.getElementById('btn-undo').addEventListener('click', undoLastAction);
+  document.getElementById('btn-cut').addEventListener('click', cutSelectedClip);
+  document.getElementById('btn-copy').addEventListener('click', copySelectedClip);
+  document.getElementById('btn-paste').addEventListener('click', pasteClipboardClip);
+  document.getElementById('btn-del-clip').addEventListener('click', deleteSelectedClip);
+
+  document.getElementById('btn-export-wing').addEventListener('click', exportProjectToDeviceWingFile);
+  document.getElementById('btn-import-wing').addEventListener('click', () => {
+    if (!isOperationLocked) document.getElementById('file-wing-input').click();
+  });
+  document.getElementById('file-wing-input').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) await importProjectFromDeviceWingFile(f);
+    e.target.value = '';
+  });
+
+  document.getElementById('btn-export-mp3').addEventListener('click', openExportModal);
+  document.getElementById('close-modal-export').addEventListener('click', () => {
+    document.getElementById('modal-export').classList.remove('open');
+  });
+  document.getElementById('btn-export-auto-range').addEventListener('click', applyDetectedBarRangeToExportModal);
+  document.getElementById('btn-export-select-all').addEventListener('click', () => {
+    document.querySelectorAll('.export-trk-cb').forEach((cb) => { cb.checked = true; });
+    applyDetectedBarRangeToExportModal();
+  });
+  document.getElementById('btn-export-select-none').addEventListener('click', () => {
+    document.querySelectorAll('.export-trk-cb').forEach((cb) => { cb.checked = false; });
+  });
+  document.getElementById('btn-run-export').addEventListener('click', exportSelectedTracksAsMp3);
+
+  document.querySelectorAll('.preset-btn').forEach((btn) => {
+    btn.addEventListener('click', () => applyPresetToCurrentTarget(btn.dataset.preset));
+  });
+
+  document.querySelectorAll('#fx-tabs .fx-tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (isOperationLocked) return;
+      state.activeFxTab = btn.dataset.fx;
+      syncInspectorUI(true);
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    if (document.getElementById('daw-app').classList.contains('active') && !isOperationLocked) {
+      renderTracks(true);
+    }
+  });
+}
+
+initDefaultTracks();
+bindEvents();
+syncInspectorUI(true);
+requestAnimationFrame(renderLoop);
+</script>
+</body>
+</html>
